@@ -9,7 +9,7 @@ Terragrunt, deployed GitOps-style via GitHub Actions.
 
 ## Tooling
 
-All CLI tools (opentofu, terragrunt, task, gh, glow, actionlint, yamlfmt, op, awscli, uv, node) are pinned via
+All CLI tools (opentofu, terragrunt, task, gh, glow, actionlint, yamlfmt, awscli, uv, node) are pinned via
 [mise](https://mise.jdx.dev) — run `mise install` once before working in this repo. CI invokes commands through
 `mise exec --`.
 
@@ -31,13 +31,21 @@ There is no application code or test suite here — validation is linting plus `
 Two top-level trees implement a standard Terragrunt module/live split:
 
 - **`terraform/`** — reusable OpenTofu modules. Modules define providers and input variables only; they contain no
-  environment-specific values. `terraform/truenas` configures the
-  [`deevus/truenas`](https://registry.terraform.io/providers/deevus/truenas) provider, authenticating over SSH
-  (host, port, user, private key path, host key fingerprint — all passed in as variables).
+  environment-specific values. `terraform/truenas` configures the official
+  [`truenas/truenas`](https://search.opentofu.org/provider/truenas/truenas/latest) provider, which talks to the
+  TrueNAS WebSocket API (`wss://<host>/api/current`) with an API key (no SSH). It manages the NAS itself: pools
+  (data sources), datasets and ZVOLs, periodic snapshot and scrub tasks, SMB/NFS shares and service configs, the
+  iSCSI target chain, the sharing services and the Backblaze B2 cloud sync credential and tasks. Datasets and the
+  ZVOL carry `prevent_destroy`.
 - **`infrastructure/`** — Terragrunt "units": live configurations that wire a module from `terraform/` to real
-  values and remote state. `infrastructure/truenas` deploys the TrueNAS apps, `infrastructure/truenas/apps/*`
-  configures those apps' own APIs (Garage buckets/keys, LLDAP users/groups), and `infrastructure/1password/*`
-  pushes app credentials into 1Password.
+  values and remote state. `infrastructure/truenas` is currently the only unit.
+
+TrueNAS apps are not managed here: they moved to the Kubernetes "utils" cluster. The apps that were deployed from
+this repo were forgotten from state (not deleted) and still run on the NAS until decommissioned by hand.
+
+`terraform/truenas/removed.tofu` and `terraform/truenas/imports.tofu` (plus the `truenas-legacy` provider and
+`ssh_*` variables) only exist for the one apply that migrates from the old `deevus/truenas` provider: they forget
+the old provider's objects and adopt the existing NAS objects. Delete them once that apply has gone through.
 
 `root.hcl` is the Terragrunt root config included by every unit. It defines the remote state backend: an
 S3-compatible bucket hosted on Backblaze B2 (`tfstate-truenas-terraform`). The state key is derived from each
@@ -46,27 +54,24 @@ layout. Terragrunt generates `backend.tf` per unit from this config (overwriting
 
 ### Credentials
 
-App credentials (admin passwords, API tokens, JWT secrets, etc.) are generated in `terraform/truenas` with
-`random_password`/`random_id` resources — not sourced from 1Password. Only genuinely external credentials
-(the TrueNAS SSH key, Backblaze/Cloudflare API tokens, the LLDAP SMTP mailbox password) still flow in via
-`.env.1pass` and `TF_VAR_*` env vars. Generated credentials are exposed as outputs and flow *out* to 1Password
-via the `infrastructure/1password/*` units, which use the
-[`terraform-modules-1password`](https://github.com/mirceanton/terraform-modules-1password) module (same pattern
-as `mikrotik-terraform`) to create/update items in a vault named after the unit's directory. Units that need a
-generated credential to talk to an app's own API (e.g. `infrastructure/truenas/apps/garage` needs the Garage
-admin token) consume it via a Terragrunt `dependency` block on `infrastructure/truenas`, not via an env var.
+All credentials are external and flow in from the `truenas-terraform` 1Password vault via `.env.1pass` and
+`TF_VAR_*` env vars: the TrueNAS API key, the B2 state-bucket keys (`AWS_*`), and the B2 backup key and cloud sync
+encryption password/salt. Secrets sent to TrueNAS use the provider's write-only arguments
+(`provider_secrets_wo`, `encryption_password`, `encryption_salt`), so they never land in state; changing one only
+takes effect when the matching `*_wo_version` is bumped.
 
 ### CI/CD (`.github/workflows/`)
 
 - **`lint.yaml`** — runs `task lint:check` on every push.
-- **`terragrunt-ci.yaml`** — on PRs touching `root.hcl` or `infrastructure/**`: runs `terragrunt run --all -- plan`
-  across all units and posts a per-unit summary as a PR comment.
+- **`terragrunt-ci.yaml`** — on PRs touching `root.hcl`, `infrastructure/**` or `terraform/**`: runs
+  `terragrunt run --all -- plan` across all units and posts a per-unit summary as a PR comment.
 - **`terragrunt-cd.yaml`** — on push to `main` touching the same paths: runs `terragrunt run --all -- apply
   -auto-approve` and posts a per-unit summary as a commit comment.
-- **`terragrunt-drift.yaml`** — scheduled every 2 hours: runs a plan, and opens/updates a pinned GitHub issue if
+- **`terragrunt-drift.yaml`** — scheduled every 8 hours: runs a plan, and opens/updates a pinned GitHub issue if
   drift is detected, or closes it if not.
 
-All three Terragrunt workflows load secrets from 1Password Connect (`OP_CONNECT_HOST`/`OP_CONNECT_TOKEN`) into the
+All three Terragrunt workflows run on the self-hosted `infra-runners` (which must be able to reach the TrueNAS
+WebSocket API), load `.env.1pass` from 1Password Connect (`OP_CONNECT_HOST`/`OP_CONNECT_TOKEN`) into the
 environment before running, and use a GitHub App token (not `GITHUB_TOKEN`) to post comments/issues.
 
 Plan/apply output parsing lives in `.github/scripts/generate-comment.py`, which extracts per-unit add/change/destroy
