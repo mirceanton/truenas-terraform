@@ -1,0 +1,39 @@
+# System settings, declared at their live values.
+resource "truenas_system_general" "this" {
+  timezone          = "Europe/Bucharest"
+  kbdmap            = "us"
+  ui_address        = ["10.0.0.245"]
+  ui_port           = 80
+  ui_httpsport      = 443
+  ui_httpsredirect  = true
+  ui_httpsprotocols = ["TLSv1.2", "TLSv1.3"]
+  ui_certificate    = truenas_certificate.ui.id
+}
+
+resource "truenas_system_advanced" "this" {
+  motd          = "Welcome to TrueNAS"
+  consolemenu   = true
+  serialconsole = false
+  autotune      = false
+  boot_scrub    = 7
+}
+
+resource "truenas_ssh_config" "this" {
+  bindiface             = ["eno1"]
+  tcpport               = 22
+  tcpfwd                = false
+  passwordauth          = true
+  password_login_groups = ["truenas_admin"]
+  weak_ciphers          = ["AES128-CBC", "NONE"]
+}
+
+resource "truenas_ntp_server" "this" {
+  for_each = toset(["0.debian.pool.ntp.org", "1.debian.pool.ntp.org", "2.debian.pool.ntp.org"])
+
+  address = each.key
+  iburst  = true
+  burst   = false
+  prefer  = false
+  minpoll = 6
+  maxpoll = 10
+}
