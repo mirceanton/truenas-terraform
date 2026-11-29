@@ -102,7 +102,7 @@ resource "truenas_smb_config" "this" {
 }
 
 resource "truenas_nfs_config" "this" {
+  # `servers` is left unset: the NAS manages the nfsd thread count itself.
   protocols = ["NFSV3", "NFSV4"]
-  servers   = 8
   bindip    = ["10.255.255.245"]
 }
