@@ -7,6 +7,11 @@ resource "truenas_acme_dns_authenticator" "cloudflare" {
   # The token is passed write-only. Bump the version after rotating it.
   attributes_secrets_wo         = jsonencode({ api_token = var.cloudflare_api_token })
   attributes_secrets_wo_version = 1
+
+  # TrueNAS returns the token inside `attributes`, which would otherwise show as a change on every plan.
+  lifecycle {
+    ignore_changes = [attributes]
+  }
 }
 
 resource "truenas_certificate" "ui" {
