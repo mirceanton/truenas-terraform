@@ -10,9 +10,9 @@ variable "truenas_api_key" {
 }
 
 variable "truenas_insecure_tls" {
-  description = "Skip TLS certificate verification against the TrueNAS endpoint (the NAS serves its own UI certificate)"
+  description = "Skip TLS certificate verification against the TrueNAS endpoint"
   type        = bool
-  default     = true
+  default     = false
 }
 
 variable "b2_backup_account" {
@@ -35,6 +35,24 @@ variable "b2_backup_encryption_password" {
 
 variable "b2_backup_encryption_salt" {
   description = "Encryption salt for B2 cloud sync tasks"
+  type        = string
+  sensitive   = true
+}
+
+variable "cloudflare_api_token" {
+  description = "Cloudflare API token for ACME DNS-01 challenges"
+  type        = string
+  sensitive   = true
+}
+
+variable "smtp_username" {
+  description = "Migadu mailbox used to send mail (also the sender address)"
+  type        = string
+  sensitive   = true
+}
+
+variable "smtp_password" {
+  description = "Password of the Migadu mailbox"
   type        = string
   sensitive   = true
 }

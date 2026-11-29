@@ -14,4 +14,8 @@ inputs = {
   b2_backup_key                 = get_env("TF_VAR_b2_backup_key")
   b2_backup_encryption_password = get_env("TF_VAR_b2_backup_encryption_password")
   b2_backup_encryption_salt     = get_env("TF_VAR_b2_backup_encryption_salt")
+
+  cloudflare_api_token = get_env("TF_VAR_cloudflare_api_token")
+  smtp_username        = get_env("TF_VAR_smtp_username")
+  smtp_password        = get_env("TF_VAR_smtp_password")
 }

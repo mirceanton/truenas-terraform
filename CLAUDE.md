@@ -35,8 +35,10 @@ Two top-level trees implement a standard Terragrunt module/live split:
   [`truenas/truenas`](https://search.opentofu.org/provider/truenas/truenas/latest) provider, which talks to the
   TrueNAS WebSocket API (`wss://<host>/api/current`) with an API key (no SSH). It manages the NAS itself: pools
   (data sources), datasets, periodic snapshot and scrub tasks, SMB/NFS shares and service configs, the
-  iSCSI portal and initiator, the sharing services and the Backblaze B2 cloud sync credential and tasks. Datasets carry
-  `prevent_destroy`.
+  iSCSI portal and initiator, the sharing services, the Backblaze B2 cloud sync credential and tasks, local users and
+  groups, an ACL template, SMART test cron jobs, the fan speed init script, system/SSH/NTP settings, the UI certificate
+  and its ACME authenticator, and outgoing mail. Network interfaces and pools stay manual. Datasets, users, groups and
+  the certificate carry `prevent_destroy`. The repository is public: keep personal details out of it.
 - **`infrastructure/`** — Terragrunt "units": live configurations that wire a module from `terraform/` to real
   values and remote state. `infrastructure/truenas` is currently the only unit.
 
@@ -54,8 +56,8 @@ layout. Terragrunt generates `backend.tf` per unit from this config (overwriting
 
 All credentials are external and flow in from the `truenas-terraform` 1Password vault via `.env.1pass` and
 `TF_VAR_*` env vars: the TrueNAS API key, the B2 state-bucket keys (`AWS_*`), and the B2 backup key and cloud sync
-encryption password/salt. Secrets sent to TrueNAS use the provider's write-only arguments
-(`provider_secrets_wo`, `encryption_password`, `encryption_salt`), so they never land in state; changing one only
+encryption password/salt, the Cloudflare DNS API token and the SMTP mailbox. Secrets sent to TrueNAS use the provider's write-only arguments
+(`provider_secrets_wo`, `encryption_password`, `encryption_salt`, `attributes_secrets_wo`, `pass`); changing one only
 takes effect when the matching `*_wo_version` is bumped.
 
 ### CI/CD (`.github/workflows/`)
