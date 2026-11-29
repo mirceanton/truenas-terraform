@@ -13,6 +13,7 @@ locals {
     "truenas_mcp" = { gid = 3004, smb = false }
   }
 
+  # `truenas_mcp` is a read-only administrator: its API key, used by the TrueNAS MCP servers, gets the same role.
   # `group` is the primary group, `groups` the additional ones. Membership of `builtin_users` is added by TrueNAS
   # for SMB users and is not listed.
   users = {
@@ -20,12 +21,12 @@ locals {
     "bomkii"      = { uid = 3001, group = "Home", groups = [] }
     "svc-proxmox" = { uid = 3002, group = "Homelab", groups = [] }
     "vlad"        = { uid = 3004, group = "vlad", groups = ["BehindGates"] }
-    "truenas_mcp" = { uid = 3005, group = "truenas_mcp", builtin = ["builtin_administrators"] }
+    "truenas_mcp" = { uid = 3005, group = "truenas_mcp", builtin = ["truenas_readonly_administrators"] }
   }
 }
 
 data "truenas_group" "builtin" {
-  for_each = toset(["builtin_administrators"])
+  for_each = toset(["truenas_readonly_administrators"])
   name     = each.key
 }
 
