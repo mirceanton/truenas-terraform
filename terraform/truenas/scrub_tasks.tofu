@@ -5,6 +5,8 @@ locals {
   scrub_schedules = {
     tank    = { pool = data.truenas_pool.this["tank"].id }
     scratch = { pool = data.truenas_pool.this["scratch"].id }
+    rusty   = { pool = data.truenas_pool.this["rusty"].id }
+    torrent = { pool = data.truenas_pool.this["torrent"].id }
   }
 }
 

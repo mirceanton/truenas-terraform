@@ -8,7 +8,7 @@ locals {
     "tank/Users"    = { lifetime_value = 2, lifetime_unit = "WEEK" }
     "tank/Projects" = { lifetime_value = 2, lifetime_unit = "WEEK" }
     "tank/Apps"     = { lifetime_value = 2, lifetime_unit = "WEEK" }
-    "tank/Backups"  = { lifetime_value = 7, lifetime_unit = "DAY" }
+    "rusty/Backups" = { lifetime_value = 7, lifetime_unit = "DAY" }
   }
 }
 

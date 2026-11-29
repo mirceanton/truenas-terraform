@@ -34,9 +34,9 @@ Two top-level trees implement a standard Terragrunt module/live split:
   environment-specific values. `terraform/truenas` configures the official
   [`truenas/truenas`](https://search.opentofu.org/provider/truenas/truenas/latest) provider, which talks to the
   TrueNAS WebSocket API (`wss://<host>/api/current`) with an API key (no SSH). It manages the NAS itself: pools
-  (data sources), datasets and ZVOLs, periodic snapshot and scrub tasks, SMB/NFS shares and service configs, the
-  iSCSI target chain, the sharing services and the Backblaze B2 cloud sync credential and tasks. Datasets and the
-  ZVOL carry `prevent_destroy`.
+  (data sources), datasets, periodic snapshot and scrub tasks, SMB/NFS shares and service configs, the
+  iSCSI portal and initiator, the sharing services and the Backblaze B2 cloud sync credential and tasks. Datasets carry
+  `prevent_destroy`.
 - **`infrastructure/`** — Terragrunt "units": live configurations that wire a module from `terraform/` to real
   values and remote state. `infrastructure/truenas` is currently the only unit.
 

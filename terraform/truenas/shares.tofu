@@ -7,28 +7,36 @@
 # themselves never use it.
 locals {
   smb_shares = {
-    "Media"             = { path = "/mnt/tank/Media", purpose = "DEFAULT_SHARE" }
-    "Projects"          = { path = "/mnt/tank/Projects", purpose = "DEFAULT_SHARE" }
-    "Users"             = { path = "/mnt/tank/Users", purpose = "DEFAULT_SHARE" }
-    "Proxmox-Backups"   = { path = "/mnt/tank/Backups/Proxmox", purpose = "DEFAULT_SHARE" }
-    "torrent_downloads" = { path = "/mnt/scratch/Torrent_Downloads", purpose = "DEFAULT_SHARE" }
-    "TimeMachine"       = { path = "/mnt/tank/Backups/TimeMachine", purpose = "TIMEMACHINE_SHARE" }
+    "Backups - TimeMachine" = { path = "/mnt/rusty/Backups/TimeMachine", purpose = "TIMEMACHINE_SHARE" }
+    "Media - 3D Models"     = { path = "/mnt/tank/Media/3D_Models", purpose = "DEFAULT_SHARE" }
+    "Media - Books"         = { path = "/mnt/tank/Media/Books", purpose = "DEFAULT_SHARE" }
+    "Media - Documents"     = { path = "/mnt/tank/Media/Documents", purpose = "DEFAULT_SHARE" }
+    "Media - Movies"        = { path = "/mnt/rusty/Media/Movies", purpose = "DEFAULT_SHARE" }
+    "Media - Music"         = { path = "/mnt/tank/Media/Music", purpose = "DEFAULT_SHARE" }
+    "Media - Photos"        = { path = "/mnt/tank/Media/Photos", purpose = "DEFAULT_SHARE" }
+    "Media - TV Shows"      = { path = "/mnt/rusty/Media/TV_Shows", purpose = "DEFAULT_SHARE" }
+    "Projects"              = { path = "/mnt/tank/Projects", purpose = "DEFAULT_SHARE" }
+    "Users"                 = { path = "/mnt/tank/Users", purpose = "DEFAULT_SHARE" }
+    "torrent_downloads"     = { path = "/mnt/scratch/Torrent_Downloads", purpose = "DEFAULT_SHARE" }
   }
 
   nfs_shares = {
-    "/mnt/tank/Media"                = { id = 27, mapall_user = "apps", mapall_group = "apps" }
     "/mnt/tank/Media/Music"          = { id = 18, mapall_user = "apps", mapall_group = "apps" }
-    "/mnt/tank/Media/Movies"         = { id = 19, mapall_user = "apps", mapall_group = "apps" }
-    "/mnt/tank/Media/TV_Shows"       = { id = 21, mapall_user = "apps", mapall_group = "apps" }
     "/mnt/tank/Media/Documents"      = { id = 35, mapall_user = "apps", mapall_group = "apps" }
     "/mnt/tank/Media/Books"          = { id = 39, mapall_user = "apps", mapall_group = "apps" }
     "/mnt/tank/Media/Photos"         = { id = 54, mapall_user = "apps", mapall_group = "apps" }
-    "/mnt/tank/Media/3D_Models"      = { id = 62 }
     "/mnt/scratch/Torrent_Downloads" = { id = 48 }
+    "/mnt/tank/Users/hermes"         = { id = 66 }
+    "/mnt/tank/Media/3D_Models" = {
+      id            = 62
+      comment       = "ModelHub Library"
+      maproot_user  = "apps"
+      maproot_group = "apps"
+    }
     "/mnt/tank/Apps/Immich" = {
       id            = 64
       comment       = "Immich library"
-      hosts         = ["10.255.255.15"]
+      hosts         = ["10.255.255.15", "10.0.10.10"]
       maproot_user  = "apps"
       maproot_group = "apps"
     }
@@ -37,6 +45,18 @@ locals {
       comment      = "Projects - Mirceanton"
       mapall_user  = "mirk"
       mapall_group = "Home"
+    }
+    "/mnt/rusty/Media/Movies" = {
+      id           = 67
+      comment      = "tank->rusty migration (#1425): mirrors tank export 19; cutover via home-ops #1428"
+      mapall_user  = "apps"
+      mapall_group = "apps"
+    }
+    "/mnt/rusty/Media/TV_Shows" = {
+      id           = 68
+      comment      = "tank->rusty migration (#1425): mirrors tank export 21; cutover via home-ops #1428"
+      mapall_user  = "apps"
+      mapall_group = "apps"
     }
   }
 }
@@ -78,7 +98,7 @@ resource "truenas_smb_config" "this" {
   encryption      = "DEFAULT"
   guest           = "nobody"
   unixcharset     = "UTF-8"
-  bindip          = ["192.168.42.245", "10.255.255.245", "192.168.69.245", "10.0.10.245"]
+  bindip          = ["10.255.255.245"]
 }
 
 resource "truenas_nfs_config" "this" {

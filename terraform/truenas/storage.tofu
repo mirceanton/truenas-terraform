@@ -1,14 +1,14 @@
-# Storage: pools, datasets and ZVOLs.
+# Storage: pools and datasets.
 #
 # Pools already exist (they were created in the UI) and are read-only inputs
 # here, so they are data sources: this configuration only needs their numeric
 # ids (scrub tasks are per pool and take that id).
 data "truenas_pool" "this" {
-  for_each = toset(["tank", "scratch"])
+  for_each = toset(["tank", "scratch", "rusty", "torrent"])
   name     = each.key
 }
 
-# Datasets and ZVOLs that already exist on the box. Each is adopted with an
+# Datasets that already exist on the box. Each is adopted with an
 # import block in imports.tofu: no data is created, moved or deleted.
 #
 # Only properties that are set *locally* on the dataset are declared below.
@@ -17,9 +17,15 @@ data "truenas_pool" "this" {
 # inherited property into a local one on every dataset (a real change to how
 # the pool inherits properties) for no benefit. Everything not declared here
 # follows its parent / the ZFS default and is left unmanaged. The values were
-# read off the live box for the first migration attempt (PR #49).
+# read off the live box (November 2026).
 locals {
   datasets = {
+    "rusty"                     = { aclmode = "DISCARD", acltype = "posix", atime = "OFF", compression = "lz4" }
+    "rusty/Backups"             = {}
+    "rusty/Backups/TimeMachine" = {}
+    "rusty/Media"               = { atime = "OFF", recordsize = "1M" }
+    "rusty/Media/Movies"        = { aclmode = "RESTRICTED", acltype = "nfsv4", recordsize = "1M" }
+    "rusty/Media/TV_Shows"      = { aclmode = "RESTRICTED", acltype = "nfsv4", recordsize = "1M" }
     "scratch"                   = { aclmode = "DISCARD", acltype = "posix", atime = "OFF", compression = "lz4" }
     "scratch/Nexus_Data"        = { aclmode = "PASSTHROUGH", acltype = "nfsv4", atime = "OFF", copies = 1 }
     "scratch/Torrent_Downloads" = { aclmode = "PASSTHROUGH", acltype = "nfsv4", atime = "OFF", copies = 1 }
@@ -27,18 +33,12 @@ locals {
     "tank/Apps"                 = { aclmode = "PASSTHROUGH", acltype = "nfsv4", atime = "OFF", copies = 1 }
     "tank/Apps/Garage"          = { aclmode = "PASSTHROUGH", acltype = "nfsv4", atime = "OFF", copies = 1 }
     "tank/Apps/Immich"          = { aclmode = "PASSTHROUGH", acltype = "nfsv4", atime = "OFF", compression = "lz4" }
-    "tank/Backups"              = { aclmode = "PASSTHROUGH", acltype = "nfsv4", compression = "gzip-9", copies = 1, recordsize = "1M", snapdir = "HIDDEN" }
-    "tank/Backups/HomeOps"      = { copies = 1 }
-    "tank/Backups/Proxmox"      = { copies = 1 }
-    "tank/Backups/TimeMachine"  = { comments = "Apple TimeMachine Backups Endpoint.", copies = 1 }
     "tank/Media"                = { aclmode = "RESTRICTED", acltype = "nfsv4", copies = 1 }
     "tank/Media/3D_Models"      = { aclmode = "PASSTHROUGH", acltype = "nfsv4", atime = "OFF", copies = 1 }
     "tank/Media/Books"          = { aclmode = "PASSTHROUGH", acltype = "nfsv4", atime = "OFF", copies = 1 }
     "tank/Media/Documents"      = { copies = 1 }
-    "tank/Media/Movies"         = { copies = 1 }
     "tank/Media/Music"          = { copies = 1 }
     "tank/Media/Photos"         = { aclmode = "PASSTHROUGH", acltype = "nfsv4", atime = "OFF", copies = 1 }
-    "tank/Media/TV_Shows"       = { copies = 1 }
     "tank/Projects"             = {}
     "tank/Projects/BehindGates" = {}
     "tank/Projects/Drums"       = { aclmode = "RESTRICTED", acltype = "nfsv4", copies = 1 }
@@ -46,9 +46,12 @@ locals {
     "tank/Projects/mirceanton"  = { aclmode = "RESTRICTED", acltype = "nfsv4", copies = 1 }
     "tank/Users"                = {}
     "tank/Users/bianca"         = { copies = 1 }
+    "tank/Users/hermes"         = { aclmode = "PASSTHROUGH", acltype = "nfsv4", atime = "OFF", copies = 1 }
     "tank/Users/mircea"         = { copies = 1 }
     "tank/Users/terraform"      = { copies = 1 }
-    "tank/ZVOLs"                = { copies = 1 }
+    "torrent"                   = { aclmode = "DISCARD", acltype = "posix", atime = "OFF", compression = "lz4" }
+    "torrent/Nexus_Data"        = {}
+    "torrent/Torrent_Downloads" = {}
   }
 }
 
@@ -70,19 +73,6 @@ resource "truenas_dataset" "this" {
   # refuses to delete a non-empty dataset without `force_destroy` (left unset
   # here, and import sets it to false); this guard additionally fails the
   # plan before any such replacement is even proposed.
-  lifecycle {
-    prevent_destroy = true
-  }
-}
-
-# The Steam library ZVOL behind the iSCSI extent. `volsize`/`volblocksize` are
-# declared at their live values so the first apply is a no-op (`volblocksize`
-# is create-only; a larger `volsize` would grow the zvol in place).
-resource "truenas_zvol" "steamlib" {
-  name         = "tank/ZVOLs/mircea-steamlib"
-  volsize      = 1099511660544 # 1 TiB + 32 KiB, as reported by the NAS
-  volblocksize = 32768         # 32K
-
   lifecycle {
     prevent_destroy = true
   }
