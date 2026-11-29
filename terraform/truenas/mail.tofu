@@ -16,10 +16,10 @@ resource "truenas_mail" "this" {
   pass_wo_version = 1
 }
 
-# The "E-Mail" alert service. Its recipient is left as set on the NAS.
+# The "E-Mail" alert service. Alerts go to the address of the `mirk` NAS user, so it is not written here.
 resource "truenas_alert_service" "email" {
   name       = "E-Mail"
   level      = "WARNING"
   enabled    = true
-  attributes = jsonencode({ type = "Mail", email = "" })
+  attributes = jsonencode({ type = "Mail", email = data.truenas_user.current["mirk"].email })
 }

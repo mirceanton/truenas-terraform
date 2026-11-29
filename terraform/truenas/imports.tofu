@@ -129,3 +129,8 @@ import {
   to = truenas_alert_service.email
   id = "2"
 }
+
+import {
+  to = truenas_service.this["ssh"]
+  id = "ssh"
+}
