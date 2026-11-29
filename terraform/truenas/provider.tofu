@@ -7,7 +7,6 @@ terraform {
       source  = "truenas/truenas"
       version = "1.9.3"
     }
-
   }
 }
 
@@ -17,7 +16,6 @@ provider "truenas" {
   endpoint = var.truenas_endpoint
   api_key  = var.truenas_api_key
 
-  # The NAS serves its own UI certificate, which is not in the client's trust store. Switch to
-  # `truenas_insecure_tls = false` (plus `ca_cert`, or a publicly trusted certificate on the NAS) to verify it.
+  # The NAS serves a publicly trusted (Let's Encrypt) certificate, so it is verified.
   insecure = var.truenas_insecure_tls
 }
