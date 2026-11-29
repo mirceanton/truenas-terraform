@@ -9,7 +9,6 @@ locals {
     "Home"        = { gid = 3002, smb = true }
     "Homelab"     = { gid = 3005, smb = true }
     "BehindGates" = { gid = 3001, smb = true }
-    "terraform"   = { gid = 3000, smb = false }
     "vlad"        = { gid = 3003, smb = false }
     "truenas_mcp" = { gid = 3004, smb = false }
   }
@@ -21,14 +20,6 @@ locals {
     "bomkii"      = { uid = 3001, group = "Home", groups = [] }
     "svc-proxmox" = { uid = 3002, group = "Homelab", groups = [] }
     "vlad"        = { uid = 3004, group = "vlad", groups = ["BehindGates"] }
-    "terraform" = {
-      uid    = 3003
-      group  = "terraform"
-      groups = ["Home"]
-      smb    = false
-      shell  = "/usr/bin/bash"
-      home   = "/mnt/tank/Users/terraform"
-    }
     "truenas_mcp" = { uid = 3005, group = "truenas_mcp", builtin = ["builtin_administrators"] }
   }
 }
