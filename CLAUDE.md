@@ -41,11 +41,9 @@ Two top-level trees implement a standard Terragrunt module/live split:
   values and remote state. `infrastructure/truenas` is currently the only unit.
 
 TrueNAS apps are not managed here: they moved to the Kubernetes "utils" cluster. The apps that were deployed from
-this repo were forgotten from state (not deleted) and still run on the NAS until decommissioned by hand.
-
-`terraform/truenas/removed.tofu` and `terraform/truenas/imports.tofu` (plus the `truenas-legacy` provider and
-`ssh_*` variables) only exist for the one apply that migrates from the old `deevus/truenas` provider: they forget
-the old provider's objects and adopt the existing NAS objects. Delete them once that apply has gone through.
+this repo were forgotten from state (not deleted) and still run on the NAS until decommissioned by hand. The
+existing NAS objects were adopted with `import` blocks when the repo moved off the old SSH-based `deevus/truenas`
+provider (see git history for `terraform/truenas/imports.tofu`).
 
 `root.hcl` is the Terragrunt root config included by every unit. It defines the remote state backend: an
 S3-compatible bucket hosted on Backblaze B2 (`tfstate-truenas-terraform`). The state key is derived from each

@@ -1,6 +1,6 @@
 # iSCSI: the global config, the storage portal and the Talos initiator group.
 # No targets or extents exist on the NAS at the moment. Portals are keyed by
-# their comment, which is also how imports.tofu looks them up.
+# their comment.
 locals {
   iscsi_portals = {
     "STORAGE" = { ip = "10.255.255.245" }

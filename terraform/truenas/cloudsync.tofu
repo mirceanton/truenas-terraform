@@ -6,11 +6,7 @@
 # it goes through the write-only `provider_secrets_wo` overlay, which is merged
 # into the document when it is sent. The overlay is sent on create and whenever
 # `provider_secrets_wo_version` changes, so bump the version after rotating the
-# key. An import cannot know the version, so the first plan after the migration
-# shows one in-place update that re-sends the same account and key.
-#
-# The resource name differs from the old `backblaze_b2` on purpose: that address
-# still belongs to the old provider's object until removed.tofu has forgotten it.
+# key.
 resource "truenas_cloudsync_credentials" "b2" {
   name = "Backblaze B2"
 

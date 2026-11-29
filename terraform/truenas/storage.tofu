@@ -8,8 +8,8 @@ data "truenas_pool" "this" {
   name     = each.key
 }
 
-# Datasets that already exist on the box. Each is adopted with an
-# import block in imports.tofu: no data is created, moved or deleted.
+# Datasets that already existed on the box; they were adopted with import
+# blocks, not created.
 #
 # Only properties that are set *locally* on the dataset are declared below.
 # The provider reports an inherited/default ZFS property as unset, so

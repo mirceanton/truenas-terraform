@@ -38,35 +38,3 @@ variable "b2_backup_encryption_salt" {
   type        = string
   sensitive   = true
 }
-
-# -------------------------------------------------------------------------------------------------
-# One-cycle leftovers for the `truenas-legacy` provider (see provider.tofu). Delete after the apply
-# that forgets the old provider's objects.
-# -------------------------------------------------------------------------------------------------
-variable "truenas_host" {
-  description = "TrueNAS server hostname or IP address (legacy SSH provider only)"
-  type        = string
-}
-
-variable "ssh_port" {
-  description = "SSH port (legacy SSH provider only)"
-  type        = number
-  default     = 22
-}
-
-variable "ssh_user" {
-  description = "SSH username (legacy SSH provider only)"
-  type        = string
-  default     = "terraform"
-}
-
-variable "ssh_private_key" {
-  description = "SSH private key contents (legacy SSH provider only)"
-  type        = string
-  sensitive   = true
-}
-
-variable "ssh_host_key_fingerprint" {
-  description = "SHA256 fingerprint of the TrueNAS server SSH host key (legacy SSH provider only)"
-  type        = string
-}

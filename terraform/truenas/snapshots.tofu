@@ -2,8 +2,7 @@
 # tasks; the dataset reference (rather than a literal path) keeps the dependency
 # edge and picks up the dataset's own path.
 locals {
-  # Keyed by dataset; each dataset has exactly one task, which is also how
-  # imports.tofu looks the live task up.
+  # Keyed by dataset; each dataset has exactly one task.
   periodic_snapshots = {
     "tank/Users"    = { lifetime_value = 2, lifetime_unit = "WEEK" }
     "tank/Projects" = { lifetime_value = 2, lifetime_unit = "WEEK" }

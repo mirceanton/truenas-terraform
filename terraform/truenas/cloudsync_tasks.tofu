@@ -9,8 +9,8 @@ locals {
     dow    = "*"
   }
 
-  # Keyed by description, which is both the task's label (cloud sync tasks have
-  # no name field) and how imports.tofu looks the live task up.
+  # Keyed by description, which is the task's label (cloud sync tasks have no
+  # name field).
   cloud_sync_tasks = {
     "B2 - Users - Mircea"         = { path = "/mnt/tank/Users/mircea", folder = "/Users/mircea" }
     "B2 - Users - Bianca"         = { path = "/mnt/tank/Users/bianca", folder = "/Users/bianca" }

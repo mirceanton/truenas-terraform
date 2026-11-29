@@ -1,10 +1,6 @@
 # SMB and NFS shares, plus the two service singletons.
 #
-# SMB shares are keyed by share name, NFS exports by path. The `id` on each NFS
-# export is the live TrueNAS share id: the provider can only import an export
-# by that id and there is no lookup by path, so imports.tofu uses it (and
-# checks that it really points at this path before importing). The resources
-# themselves never use it.
+# SMB shares are keyed by share name, NFS exports by path.
 locals {
   smb_shares = {
     "Backups - TimeMachine" = { path = "/mnt/rusty/Backups/TimeMachine", purpose = "TIMEMACHINE_SHARE" }
@@ -21,39 +17,34 @@ locals {
   }
 
   nfs_shares = {
-    "/mnt/tank/Media/Music"          = { id = 18, mapall_user = "apps", mapall_group = "apps" }
-    "/mnt/tank/Media/Documents"      = { id = 35, mapall_user = "apps", mapall_group = "apps" }
-    "/mnt/tank/Media/Books"          = { id = 39, mapall_user = "apps", mapall_group = "apps" }
-    "/mnt/tank/Media/Photos"         = { id = 54, mapall_user = "apps", mapall_group = "apps" }
-    "/mnt/scratch/Torrent_Downloads" = { id = 48 }
-    "/mnt/tank/Users/hermes"         = { id = 66 }
+    "/mnt/tank/Media/Music"          = { mapall_user = "apps", mapall_group = "apps" }
+    "/mnt/tank/Media/Documents"      = { mapall_user = "apps", mapall_group = "apps" }
+    "/mnt/tank/Media/Books"          = { mapall_user = "apps", mapall_group = "apps" }
+    "/mnt/tank/Media/Photos"         = { mapall_user = "apps", mapall_group = "apps" }
+    "/mnt/scratch/Torrent_Downloads" = {}
+    "/mnt/tank/Users/hermes"         = {}
     "/mnt/tank/Media/3D_Models" = {
-      id            = 62
       comment       = "ModelHub Library"
       maproot_user  = "apps"
       maproot_group = "apps"
     }
     "/mnt/tank/Apps/Immich" = {
-      id            = 64
       comment       = "Immich library"
       hosts         = ["10.255.255.15", "10.0.10.10"]
       maproot_user  = "apps"
       maproot_group = "apps"
     }
     "/mnt/tank/Projects/mirceanton" = {
-      id           = 65
       comment      = "Projects - Mirceanton"
       mapall_user  = "mirk"
       mapall_group = "Home"
     }
     "/mnt/rusty/Media/Movies" = {
-      id           = 67
       comment      = "tank->rusty migration (#1425): mirrors tank export 19; cutover via home-ops #1428"
       mapall_user  = "apps"
       mapall_group = "apps"
     }
     "/mnt/rusty/Media/TV_Shows" = {
-      id           = 68
       comment      = "tank->rusty migration (#1425): mirrors tank export 21; cutover via home-ops #1428"
       mapall_user  = "apps"
       mapall_group = "apps"

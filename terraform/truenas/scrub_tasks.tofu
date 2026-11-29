@@ -1,6 +1,5 @@
 # Scrub schedules. TrueNAS keeps exactly one scrub schedule *per pool* (not
-# per dataset), so the pool id from the data source is the reference to use,
-# and also how imports.tofu looks the live schedule up.
+# per dataset), so the pool id from the data source is the reference to use.
 locals {
   scrub_schedules = {
     tank    = { pool = data.truenas_pool.this["tank"].id }
