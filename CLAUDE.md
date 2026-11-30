@@ -54,7 +54,7 @@ layout. Terragrunt generates `backend.tf` per unit from this config (overwriting
 
 ### Credentials
 
-All credentials are external and flow in from the `truenas-terraform` 1Password vault via `.env.1pass` and
+All credentials are external and flow in from the `truenas-terraform` 1Password vault (API key, backup encryption) and the `truenas-terraform-cloud` vault (everything cloud-terraform generates: B2 state and backup keys, ACME Cloudflare token, SMTP mailbox) via `.env.1pass` and
 `TF_VAR_*` env vars: the TrueNAS API key, the B2 state-bucket keys (`AWS_*`), and the B2 backup key and cloud sync
 encryption password/salt, the Cloudflare DNS API token and the SMTP mailbox. Secrets sent to TrueNAS use the provider's write-only arguments
 (`provider_secrets_wo`, `encryption_password`, `encryption_salt`, `attributes_secrets_wo`, `pass`); changing one only
