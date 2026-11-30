@@ -11,9 +11,9 @@ resource "truenas_mail" "this" {
   smtp           = true
   user           = var.smtp_username
 
-  # Write-only. Bump the version after rotating the password.
+  # Write-only. Bump the version after rotating the password (2: moved to the dedicated truenas.bot mailbox).
   pass            = var.smtp_password
-  pass_wo_version = 1
+  pass_wo_version = 2
 }
 
 # The "E-Mail" alert service. Alerts go to the address of the `mirk` NAS user, so it is not written here.
