@@ -3,7 +3,7 @@
 # `kubernetes-home-ops-truenas` 1Password vault by `infrastructure/1password/kubernetes-home-ops-truenas`.
 # To rotate it, run `tofu apply -replace='truenas_api_key.mcp'`.
 resource "truenas_api_key" "mcp" {
-  name     = "truenas-mcp"
+  name     = "truenas-mcp-home-ops"
   username = truenas_user.this["truenas_mcp"].username
 }
 
