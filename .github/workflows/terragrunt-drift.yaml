@@ -47,7 +47,7 @@ jobs:
           max_attempts: 3
           command: |
             set -o pipefail
-            terragrunt run --all --no-color -- plan --detailed-exitcode 2>&1 | tee plan_output.txt || true
+            terragrunt run --all --no-color -- plan --detailed-exitcode 2>&1 | tee plan_output.txt
             TG_EXIT="${PIPESTATUS[0]}"
 
             if [ "$TG_EXIT" -eq 0 ]; then
@@ -116,7 +116,7 @@ jobs:
           GITHUB_TOKEN: "${{ steps.app-token.outputs.token }}"
           COMMENT: |
             ✅ No drift detected. Closing issue automatically.
-            Verified in [workflow run #${{ github.run_number }}]("${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}").
+            Verified in [workflow run #${{ github.run_number }}](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}).
         run: |
           ISSUE_NUMBER=$(gh issue list --state "open" --limit 500 --json "number,title" --jq '[.[] | select(.title == env.ISSUE_TITLE)][0].number // empty')
           echo "ISSUE_NUMBER is '$ISSUE_NUMBER'"

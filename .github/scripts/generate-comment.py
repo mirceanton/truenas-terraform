@@ -22,18 +22,8 @@ from jinja2 import Environment, FileSystemLoader
 #          "HH:MM:SS.mmm STDOUT [unit/path] <content>"  (no tofu prefix)
 LINE_RE = re.compile(r"^\S+ \S+ \[(?P<unit>[^\]]+)\] (?:tofu: )?(?P<content>.*)$")
 
-# Terragrunt logs the discovered unit list as one multi-line message: only the
-# first unit shares its line with the "HH:MM:SS.mmm INFO" prefix, e.g.
-#   "HH:MM:SS.mmm INFO   - Unit infrastructure/truenas"
-#   "- Unit infrastructure/truenas/apps/garage"          (continuation, no prefix)
-UNIT_RE = re.compile(r"^(?:\S+\s+\S+\s+)?- Unit (?P<unit>.+)$")
-
-PLAN_SUMMARY_RE = re.compile(
-    r"Plan: (?P<add>\d+) to add, (?P<change>\d+) to change, (?P<destroy>\d+) to destroy"
-)
-APPLY_SUMMARY_RE = re.compile(
-    r"Apply complete! Resources: (?P<add>\d+) added, (?P<change>\d+) changed, (?P<destroy>\d+) destroyed\."
-)
+# Counts in "Plan: 1 to import, 2 to add, ..." and "Apply complete! Resources: 1 imported, 2 added, ..."
+COUNT_RE = re.compile(r"(\d+) (?:to )?(import|add|change|destroy|forg)")
 
 
 @dataclass
@@ -44,6 +34,7 @@ class UnitStats:
     add: int | str = "-"
     change: int | str = "-"
     destroy: int | str = "-"
+    state_only: int = 0  # imported or forgotten
 
     @property
     def display_name(self) -> str:
@@ -53,7 +44,7 @@ class UnitStats:
     def status(self) -> str:
         if self.add == "-":
             return "❓"
-        if self.add == 0 and self.change == 0 and self.destroy == 0:
+        if self.add == 0 and self.change == 0 and self.destroy == 0 and not self.state_only:
             return "✅"
         return "🚀" if self.mode == "apply" else "⚠️"
 
@@ -75,31 +66,22 @@ class UnitStats:
 def parse(input_file: Path, mode: str) -> list[UnitStats]:
     unit_map: dict[str, UnitStats] = {}
     units: list[UnitStats] = []
+    # An apply prints a "Plan:" line too, but that does not say what was applied.
+    summary_prefix = "Apply complete! Resources:" if mode == "apply" else "Plan:"
 
     for raw_line in input_file.read_text().splitlines():
-        # Extract the ordered unit list from Terragrunt's header section.
-        if m := UNIT_RE.match(raw_line):
-            stat = UnitStats(name=m.group("unit"), mode=mode)
-            units.append(stat)
-            unit_map[stat.name] = stat
-            continue
-
-        # Parse per-unit output lines.
         if m := LINE_RE.match(raw_line):
-            unit_name, content = m.group("unit"), m.group("content")
-            if unit_name not in unit_map:
-                continue
-            stat = unit_map[unit_name]
+            name, content = m.group("unit"), m.group("content")
+            if name not in unit_map:
+                unit_map[name] = UnitStats(name=name, mode=mode)
+                units.append(unit_map[name])
+            stat = unit_map[name]
             stat.lines.append(content)
 
-            if summary := PLAN_SUMMARY_RE.search(content):
-                stat.add = int(summary.group("add"))
-                stat.change = int(summary.group("change"))
-                stat.destroy = int(summary.group("destroy"))
-            elif summary := APPLY_SUMMARY_RE.search(content):
-                stat.add = int(summary.group("add"))
-                stat.change = int(summary.group("change"))
-                stat.destroy = int(summary.group("destroy"))
+            if content.startswith(summary_prefix):
+                counts = {verb: int(n) for n, verb in COUNT_RE.findall(content)}
+                stat.add, stat.change, stat.destroy = (counts.get(v, 0) for v in ("add", "change", "destroy"))
+                stat.state_only = counts.get("import", 0) + counts.get("forg", 0)
             elif "No changes." in content:
                 stat.add = 0
                 stat.change = 0
