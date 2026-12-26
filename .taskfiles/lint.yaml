@@ -1,23 +1,44 @@
 ---
 version: "3"
 
+# FLAGS is set by `check` to switch a formatter to its check-only mode.
 tasks:
   default:
-    desc: Run all linters.
-    alias: ["fix", "all"]
+    desc: Run all linters, fixing what can be fixed automatically.
+    aliases: ["fix", "all"]
+    # Formatters first, so that a finding that needs a manual fix does not stop them from running.
     cmds:
-      - task: actions
       - task: yaml
       - task: terragrunt
+      - task: tofu
+      - task: actions
+      - task: shell
 
   check:
     desc: Check all files for linting issues without modifying them
-    cmds:
-      - task: actions
-      - task lint:yaml -- -lint
+    # deps rather than cmds: Task lets all of them finish and report, even when one fails.
+    deps:
+      - task: yaml
+        vars: {FLAGS: "-lint"}
       - task: terragrunt
+        vars: {FLAGS: "--check"}
+      - task: tofu
+        vars: {FLAGS: "-check -diff"}
+      - task: actions
+      - task: shell
 
   actions: actionlint {{.CLI_ARGS}}
-  yaml: yamlfmt {{.CLI_ARGS}} **/*.yaml
-  terragrunt: terragrunt hcl format
 
+  # Files are listed by git because Task's shell has no recursive glob that also matches dot folders.
+  yaml:
+    set: [pipefail]
+    cmd: git ls-files -z --cached --others --exclude-standard -- '*.yaml' '*.yml' | xargs -0 -r yamlfmt {{.FLAGS}} {{.CLI_ARGS}}
+
+  shell:
+    set: [pipefail]
+    cmd: git ls-files -z --cached --others --exclude-standard -- '*.sh' | xargs -0 -r shellcheck {{.CLI_ARGS}}
+
+  # Terragrunt does not read .gitignore; without the exclude it would also rewrite files in agent worktrees.
+  terragrunt: terragrunt hcl format --exclude-dir .claude {{.FLAGS}}
+
+  tofu: tofu fmt -recursive {{.FLAGS}}

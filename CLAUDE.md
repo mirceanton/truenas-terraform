@@ -9,7 +9,7 @@ Terragrunt, deployed GitOps-style via GitHub Actions.
 
 ## Tooling
 
-All CLI tools (opentofu, terragrunt, task, gh, glow, actionlint, yamlfmt, awscli, uv, node) are pinned via
+All CLI tools (opentofu, terragrunt, task, gh, glow, actionlint, yamlfmt, shellcheck, awscli, uv, node) are pinned via
 [mise](https://mise.jdx.dev) — run `mise install` once before working in this repo. CI invokes commands through
 `mise exec --`.
 
@@ -18,8 +18,9 @@ All CLI tools (opentofu, terragrunt, task, gh, glow, actionlint, yamlfmt, awscli
 Run via [Task](https://taskfile.dev) (`Taskfile.yaml` includes `.taskfiles/lint.yaml` as `lint` and
 `.taskfiles/terragrunt.yaml` as `tg`):
 
-- `task lint` (aliases `fix`, `all`) — runs actionlint, yamlfmt, and `terragrunt hcl format`, auto-fixing issues.
-- `task lint:check` — same checks in check-only mode (no modifications); this is what CI runs.
+- `task lint` (aliases `task lint:fix`, `task lint:all`) — formats with yamlfmt, `terragrunt hcl format` and
+  `tofu fmt`, then runs actionlint and shellcheck, whose findings need manual fixes.
+- `task lint:check` — same checks in check-only mode (no modifications), reporting every failure; this is what CI runs.
 - `task tg:plan` — `terragrunt run --all -- plan` across every unit, then renders a per-unit summary table via
   `.github/scripts/generate-comment.py` and prints it with `glow`.
 - `task tg:apply` — same as above but `apply -auto-approve`.
