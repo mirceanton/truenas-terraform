@@ -1,0 +1,9 @@
+---
+# Matches the style already used in this repo. yamlfmt has no option for spaces inside flow mappings, so it always writes
+# `{key: value}` rather than `{ key: value }`.
+formatter:
+  type: basic
+  include_document_start: true
+  retain_line_breaks: true # keep blank lines
+  scan_folded_as_literal: true # keep line breaks inside `>` blocks
+  eof_newline: true
