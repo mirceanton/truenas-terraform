@@ -35,37 +35,18 @@ jobs:
         with: {export-env: true}
         env: { OP_ENV_FILE: ".env.1pass" }
 
-      - name: Terragrunt Init
-        uses: nick-fields/retry@ad984534de44a9489a53aefd81eb77f87c70dc60 # v4.0.0
-        with:
-          timeout_minutes: 5
-          max_attempts: 3
-          command: terragrunt run --all -- init -upgrade
-
       - name: Terragrunt Plan
-        id: plan
-        continue-on-error: true
-        uses: nick-fields/retry@ad984534de44a9489a53aefd81eb77f87c70dc60 # v4.0.0
-        with:
-          timeout_minutes: 10
-          max_attempts: 3
-          command: |
-            set -o pipefail
-            terragrunt run --all --no-color -- plan --detailed-exitcode 2>&1 | tee plan_output.txt
-            TG_EXIT="${PIPESTATUS[0]}"
-            [ "$TG_EXIT" -eq 0 ] || [ "$TG_EXIT" -eq 2 ] || exit "$TG_EXIT"
+        run: .github/scripts/terragrunt-run.sh plan plan-output
 
       - name: Upload Plan Output
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: plan-output
-          path: plan_output.txt
+          path: |
+            plan-output/output.txt
+            plan-output/report.json
           retention-days: 1
-
-      - name: Fail if Plan Failed
-        if: steps.plan.outcome == 'failure'
-        run: exit 1
 
   comment-pr:
     runs-on: ubuntu-slim
@@ -93,5 +74,5 @@ jobs:
         env:
           GITHUB_TOKEN: "${{ steps.app-token.outputs.token }}"
         run: |
-          uv run .github/scripts/generate-comment.py plan_output.txt comment_body.txt plan
+          uv run .github/scripts/generate-comment.py output.txt comment_body.txt plan
           gh pr comment "${{ github.event.pull_request.number }}" --body-file comment_body.txt

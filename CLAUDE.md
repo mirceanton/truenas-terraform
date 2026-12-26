@@ -21,7 +21,7 @@ Run via [Task](https://taskfile.dev) (`Taskfile.yaml` includes `.taskfiles/lint.
 - `task lint` (aliases `fix`, `all`) — runs actionlint, yamlfmt, and `terragrunt hcl format`, auto-fixing issues.
 - `task lint:check` — same checks in check-only mode (no modifications); this is what CI runs.
 - `task tg:plan` — `terragrunt run --all -- plan` across every unit, then renders a per-unit summary table via
-  `.github/scripts/generate-comment.py` and prints it with `glow`.
+  `.github/scripts/generate-comment.py` and prints it with `glow`. One attempt, and non-zero exit if it failed.
 - `task tg:apply` — same as above but `apply -auto-approve`.
 
 There is no application code or test suite here — validation is linting plus `terragrunt plan`.
@@ -65,12 +65,18 @@ takes effect when the matching `*_wo_version` is bumped.
 ### CI/CD (`.github/workflows/`)
 
 - **`lint.yaml`** — runs `task lint:check` on every push.
-- **`terragrunt-ci.yaml`** — on PRs touching `root.hcl`, `infrastructure/**` or `terraform/**`: runs
-  `terragrunt run --all -- plan` across all units and posts a per-unit summary as a PR comment.
-- **`terragrunt-cd.yaml`** — on push to `main` touching the same paths: runs `terragrunt run --all -- apply
-  -auto-approve` and posts a per-unit summary as a commit comment.
+- **`terragrunt-ci.yaml`** — on PRs touching `root.hcl`, `infrastructure/**` or `terraform/**`: plans
+  all units and posts a per-unit summary as a PR comment.
+- **`terragrunt-cd.yaml`** — on push to `main` touching the same paths: applies all units and posts a per-unit
+  summary as a commit comment.
 - **`terragrunt-drift.yaml`** — scheduled every 8 hours: runs a plan, and opens/updates a pinned GitHub issue if
-  drift is detected, or closes it if not.
+  drift is detected, or closes it if not. A failed plan fails the workflow and leaves the issue alone.
+
+All three, and the `tg` tasks, run Terragrunt through `.github/scripts/terragrunt-run.sh <plan|apply> <output-dir>`. It
+owns init, retries, time limits and the reading of exit codes, and reduces a run to one verdict: `clean`, `changed` or
+`failed`. Change how Terragrunt is run there, not in a workflow. Its tests are in
+`.github/scripts/test_terragrunt_run.py`. Only the log and the run report are uploaded as artifacts; never upload plan
+files, because the repository is public and they contain secrets.
 
 All three Terragrunt workflows run on the self-hosted `infra-runners` (which must be able to reach the TrueNAS
 WebSocket API), load `.env.1pass` from 1Password Connect (`OP_CONNECT_HOST`/`OP_CONNECT_TOKEN`) into the

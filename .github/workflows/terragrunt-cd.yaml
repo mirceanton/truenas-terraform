@@ -41,36 +41,18 @@ jobs:
         with: {export-env: true}
         env: { OP_ENV_FILE: ".env.1pass" }
 
-      - name: Terragrunt Init
-        uses: nick-fields/retry@ad984534de44a9489a53aefd81eb77f87c70dc60 # v4.0.0
-        with:
-          command: terragrunt run --all -- init -upgrade
-          timeout_minutes: 5
-          max_attempts: 3
-
       - name: Terragrunt Apply
-        id: apply
-        continue-on-error: true
-        uses: nick-fields/retry@ad984534de44a9489a53aefd81eb77f87c70dc60 # v4.0.0
-        with:
-          timeout_minutes: 10
-          max_attempts: 5
-          retry_wait_seconds: 60
-          command: |
-            set -o pipefail
-            terragrunt run --all --no-color -- apply -auto-approve 2>&1 | tee apply_output.txt
+        run: .github/scripts/terragrunt-run.sh apply apply-output
 
       - name: Upload Apply Output
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: apply-output
-          path: apply_output.txt
+          path: |
+            apply-output/output.txt
+            apply-output/report.json
           retention-days: 1
-
-      - name: Fail if Apply Failed
-        if: steps.apply.outcome == 'failure'
-        run: exit 1
 
   comment-commit:
     runs-on: ubuntu-slim
@@ -101,6 +83,6 @@ jobs:
           RUN_NUMBER: "${{ github.run_number }}"
           RUN_URL: "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
         run: |
-          uv run .github/scripts/generate-comment.py apply_output.txt comment_body.txt apply
+          uv run .github/scripts/generate-comment.py output.txt comment_body.txt apply
           gh api repos/${{ github.repository }}/commits/${{ github.sha }}/comments \
             --method POST -f body="$(cat comment_body.txt)"

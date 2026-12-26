@@ -1,24 +1,32 @@
 ---
 version: "3"
 
+# Run once, without init or time limit: retries are for unattended runs in CI.
+env:
+  TERRAGRUNT_RUN_INIT_ATTEMPTS: "0"
+  TERRAGRUNT_RUN_ATTEMPTS: "1"
+  TERRAGRUNT_RUN_TIMEOUT: "0"
+
 tasks:
   plan:
     desc: Run terragrunt plan and render a per-unit summary table
     dir: "{{.USER_WORKING_DIR}}"
     cmds:
       - |
-        bash -c 'set -o pipefail;
-        terragrunt run --all --no-color -- plan --detailed-exitcode 2>&1 | tee /tmp/tg_plan_output.txt;
-        TG_EXIT="${PIPESTATUS[0]}"; [ "$TG_EXIT" -eq 0 ] || [ "$TG_EXIT" -eq 2 ] || exit "$TG_EXIT"'
-      - uv run {{.ROOT_DIR}}/.github/scripts/generate-comment.py /tmp/tg_plan_output.txt /tmp/tg_plan_comment.txt plan
-      - cat /tmp/tg_plan_comment.txt | glow -
+        EXIT=0
+        {{.ROOT_DIR}}/.github/scripts/terragrunt-run.sh plan /tmp/tg_plan || EXIT=$?
+        uv run {{.ROOT_DIR}}/.github/scripts/generate-comment.py /tmp/tg_plan/output.txt /tmp/tg_plan/comment.txt plan
+        cat /tmp/tg_plan/comment.txt | glow -
+        exit $EXIT
 
   apply:
     desc: Run terragrunt apply and render a per-unit summary table
     dir: "{{.USER_WORKING_DIR}}"
     cmds:
       - |
-        bash -c 'set -o pipefail;
-        terragrunt run --all --no-color -- apply -auto-approve 2>&1 | tee /tmp/tg_apply_output.txt'
-      - APPLY_STATUS=success uv run {{.ROOT_DIR}}/.github/scripts/generate-comment.py /tmp/tg_apply_output.txt /tmp/tg_apply_comment.txt apply
-      - cat /tmp/tg_apply_comment.txt | glow -
+        EXIT=0 APPLY_STATUS=success
+        {{.ROOT_DIR}}/.github/scripts/terragrunt-run.sh apply /tmp/tg_apply || { EXIT=$?; APPLY_STATUS=failure; }
+        export APPLY_STATUS
+        uv run {{.ROOT_DIR}}/.github/scripts/generate-comment.py /tmp/tg_apply/output.txt /tmp/tg_apply/comment.txt apply
+        cat /tmp/tg_apply/comment.txt | glow -
+        exit $EXIT
