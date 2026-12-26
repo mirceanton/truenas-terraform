@@ -1,0 +1,13 @@
+06:40:28.649 INFO   The following units will be run, starting with dependencies and then their dependents:
+.
+╰── infrastructure/truenas
+    ╰── infrastructure/1password/kubernetes-home-ops-truenas
+06:40:29.861 STDOUT [infrastructure/truenas] tofu: truenas_nfs_config.this: Refreshing state... [id=nfs_config]
+06:40:29.868 STDOUT [infrastructure/truenas] tofu: truenas_service.this["nfs"]: Refreshing state... [id=nfs]
+06:40:33.643 STDOUT [infrastructure/truenas] tofu: No changes. Your infrastructure matches the configuration.
+06:40:34.288 STDOUT [infrastructure/1password/kubernetes-home-ops-truenas] tofu: data.onepassword_vault.this: Reading...
+06:40:34.377 STDOUT [infrastructure/1password/kubernetes-home-ops-truenas] tofu: No changes. Your infrastructure matches the configuration.
+
+❯❯ Run Summary  2 units  5s
+   ────────────────────────────
+   Succeeded    2

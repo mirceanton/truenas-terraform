@@ -1,41 +1,55 @@
-{% if mode == "apply" %}
-## {{ "✅" if env.APPLY_STATUS == "success" else "❌" }} Terragrunt Apply Results
+{% macro code_block(output, language="") %}
+{% if output.truncated %}
+> ✂️ Too long for a GitHub comment, only the end is shown. The full log is in the workflow run.
 
-> Workflow run [#{{ env.RUN_NUMBER }}]({{ env.RUN_URL }})
+{% endif %}
+{{ output.fence }}{{ language }}
+{{ output.text }}
+{{ output.fence }}
+{% endmacro %}
+{% if mode == "apply" %}
+## {{ "✅" if run.apply_status == "success" else "❌" }} Terragrunt Apply Results
+
+> Workflow run [#{{ run.number }}]({{ run.url }})
 
 {% elif mode == "drift" %}
-## ⚠️ Drift detected in workflow run [#{{ env.RUN_NUMBER }}]({{ env.RUN_URL }})
+## ⚠️ Drift detected in workflow run [#{{ run.number }}]({{ run.url }})
 
 {% else %}
 ## 🤖 Terragrunt Plan Results
 
 {% endif %}
-{% if not units %}
-```
-{{ raw_output }}
-```
-{% else %}
-| Unit | Status | +Add | ~Change | -Destroy |
-|------|:------:|-----:|--------:|---------:|
-{% for unit in units %}
-| `{{ unit.display_name }}` | {{ unit.status }} | {{ unit.add }} | {{ unit.change }} | {{ unit.destroy }} |
+{% if units %}
+| Unit | Status | +Add | ~Change | -Destroy |{% for verb in extra_verbs %} {{ verb | capitalize }} |{% endfor %}
+
+|------|:------:|-----:|--------:|---------:|{% for verb in extra_verbs %}---:|{% endfor %}
+
+{% for unit, _ in units %}
+| `{{ unit.display_name }}` | {{ unit.icon }} | {{ unit.cell("add") }} | {{ unit.cell("change") }} | {{ unit.cell("destroy") }} |{% for verb in extra_verbs %} {{ unit.cell(verb) }} |{% endfor %}
+
 {% endfor %}
 
-{% for unit in units %}
-{% if unit.status != "✅" %}
+{% if may_miss_units %}
+> Units that did not run because of a failure may be missing from this table.
+
+{% endif %}
+{% for unit, output in units %}
+{% if unit.icon != "✅" %}
 ### `{{ unit.display_name }}`
 
 {{ unit.status_line }}
 
+{% if output.text %}
 <details>
 <summary>{{ "Apply" if mode == "apply" else "Plan" }} output</summary>
 
-```hcl
-{{ unit.output }}
-```
-
+{{ code_block(output, "hcl") }}
 </details>
 
 {% endif %}
+{% endif %}
 {% endfor %}
 {% endif %}
+{% if raw_output %}
+{{ code_block(raw_output) }}
+{%- endif %}

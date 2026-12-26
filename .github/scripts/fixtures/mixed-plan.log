@@ -1,0 +1,101 @@
+14:14:31.063 INFO   The following units will be run, starting with dependencies and then their dependents:
+.
+├── a-ok
+├── d-forget
+├── e-output
+├── f-same
+╰── b-fail
+    ╰── c-dep
+14:14:31.064 INFO   [b-fail] Downloading OpenTofu/Terraform configurations from ./b-fail into ./b-fail/.terragrunt-cache/KG9mKlxhwVx62RbR7j6XGFApNYg/uhM8kqE0mDftItMI7SFN79cxeCU
+14:14:31.064 INFO   [a-ok] Downloading OpenTofu/Terraform configurations from ./a-ok into ./a-ok/.terragrunt-cache/LyqLUtsVWjhQgGcz8XCf1O5gj3A/cMf-RMJG7FMp2ds_kgdPRL2wHeA
+14:14:31.064 INFO   [e-output] Downloading OpenTofu/Terraform configurations from ./e-output into ./e-output/.terragrunt-cache/uYls3ZrHK8A-CyxmBFA7AuI181g/7DBNwgveTrCmk-pC-lKBTR5cs4g
+14:14:31.064 INFO   [d-forget] Downloading OpenTofu/Terraform configurations from ./d-forget into ./d-forget/.terragrunt-cache/_F6zQxLylLYiKgs1vqP3fThi1m0/GV2R72JeVmErR1nh9sXX3_AaDs0
+14:14:31.087 ERROR  [b-fail] tofu: OpenTofu encountered problems during initialization, including problems
+14:14:31.087 ERROR  [b-fail] tofu: with the configuration, described below.
+14:14:31.087 ERROR  [b-fail] tofu: The OpenTofu configuration must be valid before initialization so that
+14:14:31.087 ERROR  [b-fail] tofu: OpenTofu can determine which modules and providers need to be installed.
+14:14:31.087 ERROR  [b-fail] tofu: Error: Invalid precondition expression
+14:14:31.087 ERROR  [b-fail] tofu:   on main.tf line 5, in resource "terraform_data" "b":
+14:14:31.087 ERROR  [b-fail] tofu:    5:       condition     = 1 == 2
+14:14:31.087 ERROR  [b-fail] tofu: The condition expression must refer to at least one object from elsewhere in
+14:14:31.087 ERROR  [b-fail] tofu: the configuration, or else its result would not be checking anything.
+14:14:31.111 STDOUT [f-same] tofu: terraform_data.f: Refreshing state... [id=ee0a509b-61da-5694-f2f9-d01d7ef13532]
+14:14:31.111 STDOUT [e-output] tofu: Changes to Outputs:
+14:14:31.111 STDOUT [e-output] tofu:   + x = "one"
+14:14:31.111 STDOUT [e-output] tofu: You can apply this plan to save these new output values to the OpenTofu
+14:14:31.111 STDOUT [e-output] tofu: state, without changing any real infrastructure.
+14:14:31.111 STDOUT [e-output] tofu: ──────────
+14:14:31.111 STDOUT [e-output] tofu: Note: You didn't use the -out option to save this plan, so OpenTofu can't
+14:14:31.111 STDOUT [e-output] tofu: guarantee to take exactly these actions if you run "tofu apply" now.
+14:14:31.112 STDOUT [f-same] tofu: No changes. Your infrastructure matches the configuration.
+14:14:31.112 STDOUT [d-forget] tofu: terraform_data.d2: Refreshing state... [id=1318f32d-9eff-a6c2-41b5-6811394c22f4]
+14:14:31.112 STDOUT [d-forget] tofu: terraform_data.d: Refreshing state... [id=b94c61f6-c96d-a015-73e3-53799d87a2ad]
+14:14:31.112 STDOUT [d-forget] tofu: OpenTofu used the selected providers to generate the following execution
+14:14:31.112 STDOUT [d-forget] tofu: plan. Resource actions are indicated with the following symbols:
+14:14:31.112 STDOUT [d-forget] tofu:   . forget
+14:14:31.112 STDOUT [d-forget] tofu: OpenTofu will perform the following actions:
+14:14:31.112 STDOUT [d-forget] tofu:   # terraform_data.d will be removed from the OpenTofu state but will not be destroyed
+14:14:31.112 STDOUT [d-forget] tofu:   . resource "terraform_data" "d" {
+14:14:31.112 STDOUT [d-forget] tofu:     id = "b94c61f6-c96d-a015-73e3-53799d87a2ad"
+14:14:31.112 STDOUT [d-forget] tofu: }
+14:14:31.112 STDOUT [d-forget] tofu:   # terraform_data.d2 will be removed from the OpenTofu state but will not be destroyed
+14:14:31.112 STDOUT [d-forget] tofu:   . resource "terraform_data" "d2" {
+14:14:31.112 STDOUT [d-forget] tofu:     id = "1318f32d-9eff-a6c2-41b5-6811394c22f4"
+14:14:31.112 STDOUT [d-forget] tofu: }
+14:14:31.112 STDOUT [d-forget] tofu: Plan: 0 to add, 0 to change, 0 to destroy, 2 to forget.
+14:14:31.112 STDOUT [d-forget] tofu: Warning: Resource will be removed from the state
+14:14:31.112 STDOUT [d-forget] tofu: After this plan is applied, the resource terraform_data.d2 will not be
+14:14:31.112 STDOUT [d-forget] tofu: managed anymore by OpenTofu.
+14:14:31.112 STDOUT [d-forget] tofu: In case you want to manage the resource again, you will have to import it.
+14:14:31.112 STDOUT [d-forget] tofu: Warning: Resource will be removed from the state
+14:14:31.112 STDOUT [d-forget] tofu: After this plan is applied, the resource terraform_data.d will not be managed
+14:14:31.112 STDOUT [d-forget] tofu: anymore by OpenTofu.
+14:14:31.112 STDOUT [d-forget] tofu: In case you want to manage the resource again, you will have to import it.
+14:14:31.112 STDOUT [d-forget] tofu: ──────────
+14:14:31.112 STDOUT [d-forget] tofu: Note: You didn't use the -out option to save this plan, so OpenTofu can't
+14:14:31.112 STDOUT [d-forget] tofu: guarantee to take exactly these actions if you run "tofu apply" now.
+14:14:31.113 STDOUT [a-ok] tofu: OpenTofu used the selected providers to generate the following execution
+14:14:31.113 STDOUT [a-ok] tofu: plan. Resource actions are indicated with the following symbols:
+14:14:31.113 STDOUT [a-ok] tofu:   + create
+14:14:31.113 STDOUT [a-ok] tofu: OpenTofu will perform the following actions:
+14:14:31.113 STDOUT [a-ok] tofu:   # terraform_data.a will be created
+14:14:31.113 STDOUT [a-ok] tofu:   + resource "terraform_data" "a" {
+14:14:31.113 STDOUT [a-ok] tofu:       + id     = (known after apply)
+14:14:31.113 STDOUT [a-ok] tofu:       + input  = "x"
+14:14:31.113 STDOUT [a-ok] tofu:       + output = (known after apply)
+14:14:31.113 STDOUT [a-ok] tofu:     }
+14:14:31.113 STDOUT [a-ok] tofu: Plan: 1 to add, 0 to change, 0 to destroy.
+14:14:31.113 STDOUT [a-ok] tofu: Changes to Outputs:
+14:14:31.113 STDOUT [a-ok] tofu:   + o = "v"
+14:14:31.113 STDOUT [a-ok] tofu: ──────────
+14:14:31.113 STDOUT [a-ok] tofu: Note: You didn't use the -out option to save this plan, so OpenTofu can't
+14:14:31.113 STDOUT [a-ok] tofu: guarantee to take exactly these actions if you run "tofu apply" now.
+14:14:31.114 ERROR  Run failed: 2 errors occurred:
+
+* Failed to execute "tofu init -no-color" in ./b-fail/.terragrunt-cache/KG9mKlxhwVx62RbR7j6XGFApNYg/uhM8kqE0mDftItMI7SFN79cxeCU
+  
+  OpenTofu encountered problems during initialization, including problems
+  with the configuration, described below.
+  
+  The OpenTofu configuration must be valid before initialization so that
+  OpenTofu can determine which modules and providers need to be installed.
+  
+  Error: Invalid precondition expression
+  
+    on main.tf line 5, in resource "terraform_data" "b":
+     5:       condition     = 1 == 2
+  
+  The condition expression must refer to at least one object from elsewhere in
+  the configuration, or else its result would not be checking anything.
+  
+  
+  exit status 1
+
+* Unit '/work/c-dep' did not run due to a failure in '/work/b-fail'
+
+
+❯❯ Run Summary  6 units  50ms
+   ────────────────────────────
+   Succeeded    4
+   Failed       1
+   Early Exits  1

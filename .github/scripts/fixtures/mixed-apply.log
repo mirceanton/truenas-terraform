@@ -1,0 +1,111 @@
+14:16:04.360 INFO   The following units will be run, starting with dependencies and then their dependents:
+.
+├── a-ok
+├── d-forget
+├── e-output
+├── f-same
+╰── b-fail
+    ╰── c-dep
+14:16:04.360 INFO   [f-same] Downloading OpenTofu/Terraform configurations from ./f-same into ./f-same/.terragrunt-cache/BBzR-SUKduwfRMLOCwVmuXmqGRA/Ew3bTPLQrvi9zEIOFfKWaBo3fOg
+14:16:04.361 INFO   [b-fail] Downloading OpenTofu/Terraform configurations from ./b-fail into ./b-fail/.terragrunt-cache/KG9mKlxhwVx62RbR7j6XGFApNYg/uhM8kqE0mDftItMI7SFN79cxeCU
+14:16:04.409 STDOUT [d-forget] tofu: terraform_data.d2: Refreshing state... [id=1318f32d-9eff-a6c2-41b5-6811394c22f4]
+14:16:04.409 STDOUT [d-forget] tofu: terraform_data.d: Refreshing state... [id=b94c61f6-c96d-a015-73e3-53799d87a2ad]
+14:16:04.409 STDOUT [d-forget] tofu: OpenTofu used the selected providers to generate the following execution
+14:16:04.409 STDOUT [d-forget] tofu: plan. Resource actions are indicated with the following symbols:
+14:16:04.409 STDOUT [d-forget] tofu:   . forget
+14:16:04.409 STDOUT [d-forget] tofu: OpenTofu will perform the following actions:
+14:16:04.409 STDOUT [d-forget] tofu:   # terraform_data.d will be removed from the OpenTofu state but will not be destroyed
+14:16:04.409 STDOUT [d-forget] tofu:   . resource "terraform_data" "d" {
+14:16:04.409 STDOUT [d-forget] tofu:     id = "b94c61f6-c96d-a015-73e3-53799d87a2ad"
+14:16:04.409 STDOUT [d-forget] tofu: }
+14:16:04.409 STDOUT [d-forget] tofu:   # terraform_data.d2 will be removed from the OpenTofu state but will not be destroyed
+14:16:04.409 STDOUT [d-forget] tofu:   . resource "terraform_data" "d2" {
+14:16:04.409 STDOUT [d-forget] tofu:     id = "1318f32d-9eff-a6c2-41b5-6811394c22f4"
+14:16:04.409 STDOUT [d-forget] tofu: }
+14:16:04.409 STDOUT [d-forget] tofu: Plan: 0 to add, 0 to change, 0 to destroy, 2 to forget.
+14:16:04.409 STDOUT [a-ok] tofu: OpenTofu used the selected providers to generate the following execution
+14:16:04.410 STDOUT [a-ok] tofu: plan. Resource actions are indicated with the following symbols:
+14:16:04.410 STDOUT [a-ok] tofu:   + create
+14:16:04.410 STDOUT [a-ok] tofu: OpenTofu will perform the following actions:
+14:16:04.410 STDOUT [a-ok] tofu:   # terraform_data.a will be created
+14:16:04.410 STDOUT [a-ok] tofu:   + resource "terraform_data" "a" {
+14:16:04.410 STDOUT [a-ok] tofu:       + id     = (known after apply)
+14:16:04.410 STDOUT [a-ok] tofu:       + input  = "x"
+14:16:04.410 STDOUT [a-ok] tofu:       + output = (known after apply)
+14:16:04.410 STDOUT [a-ok] tofu:     }
+14:16:04.410 STDOUT [a-ok] tofu: Plan: 1 to add, 0 to change, 0 to destroy.
+14:16:04.410 STDOUT [a-ok] tofu: Changes to Outputs:
+14:16:04.410 STDOUT [a-ok] tofu:   + o = "v"
+14:16:04.410 STDOUT [a-ok] tofu: terraform_data.a: Creating...
+14:16:04.410 STDOUT [a-ok] tofu: terraform_data.a: Creation complete after 0s [id=72df4d5f-d803-1708-3525-3bd92bac69ca]
+14:16:04.411 STDOUT [f-same] tofu: terraform_data.f: Refreshing state... [id=ee0a509b-61da-5694-f2f9-d01d7ef13532]
+14:16:04.414 STDOUT [f-same] tofu: No changes. Your infrastructure matches the configuration.
+14:16:04.414 STDOUT [d-forget] tofu: Warning: Resource will be removed from the state
+14:16:04.414 STDOUT [d-forget] tofu: After this plan is applied, the resource terraform_data.d2 will not be
+14:16:04.414 STDOUT [d-forget] tofu: managed anymore by OpenTofu.
+14:16:04.420 STDOUT [d-forget] tofu: In case you want to manage the resource again, you will have to import it.
+14:16:04.420 STDOUT [d-forget] tofu: Warning: Resource will be removed from the state
+14:16:04.420 STDOUT [d-forget] tofu: After this plan is applied, the resource terraform_data.d will not be managed
+14:16:04.420 STDOUT [d-forget] tofu: anymore by OpenTofu.
+14:16:04.415 STDOUT [e-output] tofu: Changes to Outputs:
+14:16:04.420 STDOUT [d-forget] tofu: In case you want to manage the resource again, you will have to import it.
+14:16:04.420 STDOUT [a-ok] tofu: Apply complete! Resources: 1 added, 0 changed, 0 destroyed.
+14:16:04.420 STDOUT [a-ok] tofu: Outputs:
+14:16:04.414 STDOUT [b-fail] tofu: OpenTofu used the selected providers to generate the following execution
+14:16:04.420 STDOUT [e-output] tofu:   + x = "one"
+14:16:04.425 STDOUT [e-output] tofu: You can apply this plan to save these new output values to the OpenTofu
+14:16:04.425 STDOUT [e-output] tofu: state, without changing any real infrastructure.
+14:16:04.420 STDOUT [a-ok] tofu: o = "v"
+14:16:04.420 STDOUT [b-fail] tofu: plan. Resource actions are indicated with the following symbols:
+14:16:04.425 STDOUT [b-fail] tofu:   + create
+14:16:04.430 STDOUT [b-fail] tofu: OpenTofu will perform the following actions:
+14:16:04.430 STDOUT [b-fail] tofu:   # terraform_data.b will be created
+14:16:04.430 STDOUT [b-fail] tofu:   + resource "terraform_data" "b" {
+14:16:04.420 STDOUT [d-forget] tofu: Apply complete! Resources: 0 added, 0 changed, 0 destroyed, 2 forgotten.
+14:16:04.430 STDOUT [b-fail] tofu:       + id = (known after apply)
+14:16:04.430 STDOUT [e-output] tofu: Apply complete! Resources: 0 added, 0 changed, 0 destroyed.
+14:16:04.430 STDOUT [e-output] tofu: Outputs:
+14:16:04.430 STDOUT [e-output] tofu: x = "one"
+14:16:04.430 STDOUT [b-fail] tofu:     }
+14:16:04.431 STDOUT [b-fail] tofu:   # terraform_data.ok will be created
+14:16:04.431 STDOUT [b-fail] tofu:   + resource "terraform_data" "ok" {
+14:16:04.431 STDOUT [b-fail] tofu:       + id     = (known after apply)
+14:16:04.431 STDOUT [b-fail] tofu:       + input  = "x"
+14:16:04.431 STDOUT [b-fail] tofu:       + output = (known after apply)
+14:16:04.431 STDOUT [b-fail] tofu:     }
+14:16:04.431 STDOUT [b-fail] tofu: Plan: 2 to add, 0 to change, 0 to destroy.
+14:16:04.431 STDOUT [b-fail] tofu: terraform_data.ok: Creating...
+14:16:04.431 STDOUT [b-fail] tofu: terraform_data.ok: Creation complete after 0s [id=4c7ea9d6-ca26-e5ee-a439-945e1f702e11]
+14:16:04.431 STDOUT [b-fail] tofu: terraform_data.b: Creating...
+14:16:04.431 STDOUT [b-fail] tofu: terraform_data.b: Provisioning with 'local-exec'...
+14:16:04.431 STDOUT [b-fail] tofu: terraform_data.b (local-exec): Executing: ["/bin/sh" "-c" "echo '```'; exit 3"]
+14:16:04.425 STDOUT [f-same] tofu: Apply complete! Resources: 0 added, 0 changed, 0 destroyed.
+14:16:04.431 STDOUT [b-fail] tofu: terraform_data.b (local-exec): ```
+14:16:04.434 STDERR [b-fail] tofu: Error: local-exec provisioner error
+14:16:04.434 STDERR [b-fail] tofu:   with terraform_data.b,
+14:16:04.434 STDERR [b-fail] tofu:   on main.tf line 4, in resource "terraform_data" "b":
+14:16:04.434 STDERR [b-fail] tofu:    4:   provisioner "local-exec" { command = "echo '```'; exit 3" }
+14:16:04.434 STDERR [b-fail] tofu: Error running command 'echo '```'; exit 3': exit status 3. Output: ```
+14:16:04.435 ERROR  Run failed: 2 errors occurred:
+
+* Failed to execute "tofu apply -auto-approve -no-color -input=false" in ./b-fail/.terragrunt-cache/KG9mKlxhwVx62RbR7j6XGFApNYg/uhM8kqE0mDftItMI7SFN79cxeCU
+  
+  Error: local-exec provisioner error
+  
+    with terraform_data.b,
+    on main.tf line 4, in resource "terraform_data" "b":
+     4:   provisioner "local-exec" { command = "echo '```'; exit 3" }
+  
+  Error running command 'echo '```'; exit 3': exit status 3. Output: ```
+  
+  
+  exit status 1
+
+* Unit '/work/c-dep' did not run due to a failure in '/work/b-fail'
+
+
+❯❯ Run Summary  6 units  74ms
+   ────────────────────────────
+   Succeeded    4
+   Failed       1
+   Early Exits  1

@@ -1,0 +1,72 @@
+[
+  {
+    "Started": "2026-12-26T14:16:04.360616+02:00",
+    "Ended": "2026-12-26T14:16:04.435207+02:00",
+    "Reason": "run error",
+    "Cause": "error occurred:\n\n* Failed to execute \"tofu apply -auto-approve -no-color -input=false\" in ./b-fail/.terragrunt-cache/KG9mKlxhwVx62RbR7j6XGFApNYg/uhM8kqE0mDftItMI7SFN79cxeCU\n  \n  Error: local-exec provisioner error\n  \n    with terraform_data.b,\n    on main.tf line 4, in resource \"terraform_data\" \"b\":\n     4:   provisioner \"local-exec\" { command = \"echo '```'; exit 3\" }\n  \n  Error running command 'echo '```'; exit 3': exit status 3. Output: ```\n  \n  \n  exit status 1\n",
+    "Name": "b-fail",
+    "Result": "failed",
+    "Cmd": "apply",
+    "Args": [
+      "-auto-approve",
+      "-no-color"
+    ]
+  },
+  {
+    "Started": "2026-12-26T14:16:04.360617+02:00",
+    "Ended": "2026-12-26T14:16:04.425495+02:00",
+    "Name": "a-ok",
+    "Result": "succeeded",
+    "Cmd": "apply",
+    "Args": [
+      "-auto-approve",
+      "-no-color"
+    ]
+  },
+  {
+    "Started": "2026-12-26T14:16:04.360619+02:00",
+    "Ended": "2026-12-26T14:16:04.430905+02:00",
+    "Name": "d-forget",
+    "Result": "succeeded",
+    "Cmd": "apply",
+    "Args": [
+      "-auto-approve",
+      "-no-color"
+    ]
+  },
+  {
+    "Started": "2026-12-26T14:16:04.360628+02:00",
+    "Ended": "2026-12-26T14:16:04.431087+02:00",
+    "Name": "f-same",
+    "Result": "succeeded",
+    "Cmd": "apply",
+    "Args": [
+      "-auto-approve",
+      "-no-color"
+    ]
+  },
+  {
+    "Started": "2026-12-26T14:16:04.36071+02:00",
+    "Ended": "2026-12-26T14:16:04.431724+02:00",
+    "Name": "e-output",
+    "Result": "succeeded",
+    "Cmd": "apply",
+    "Args": [
+      "-auto-approve",
+      "-no-color"
+    ]
+  },
+  {
+    "Started": "2026-12-26T14:16:04.435209+02:00",
+    "Ended": "2026-12-26T14:16:04.435211+02:00",
+    "Reason": "ancestor error",
+    "Cause": "b-fail",
+    "Name": "c-dep",
+    "Result": "early exit",
+    "Cmd": "apply",
+    "Args": [
+      "-auto-approve",
+      "-no-color"
+    ]
+  }
+]

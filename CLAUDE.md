@@ -24,7 +24,7 @@ Run via [Task](https://taskfile.dev) (`Taskfile.yaml` includes `.taskfiles/lint.
   `.github/scripts/generate-comment.py` and prints it with `glow`.
 - `task tg:apply` — same as above but `apply -auto-approve`.
 
-There is no application code or test suite here — validation is linting plus `terragrunt plan`.
+There is no application code here — validation is linting, `terragrunt plan` and the tests of `.github/scripts`.
 
 ## Architecture
 
@@ -76,6 +76,9 @@ All three Terragrunt workflows run on the self-hosted `infra-runners` (which mus
 WebSocket API), load `.env.1pass` from 1Password Connect (`OP_CONNECT_HOST`/`OP_CONNECT_TOKEN`) into the
 environment before running, and use a GitHub App token (not `GITHUB_TOKEN`) to post comments/issues.
 
-Plan/apply output parsing lives in `.github/scripts/generate-comment.py`, which extracts per-unit add/change/destroy
-counts from the raw Terragrunt log and renders them through the Jinja2 template `.github/scripts/comment.j2`. The
-same script backs PR comments, commit comments, and drift issues (`mode` argument: `plan`, `apply`, or `drift`).
+Plan/apply output parsing lives in `.github/scripts/generate-comment.py`, which extracts per-unit results and
+add/change/destroy (plus import/forget) counts from the raw Terragrunt log and renders them through the Jinja2 template
+`.github/scripts/comment.j2`. If Terragrunt's `report.json` sits next to the log, the unit list and the
+succeeded/failed/not-run results come from there. Do not feed it JSON plans: they hold secrets in plain text. The same
+script backs PR comments, commit comments, and drift issues (`mode` argument: `plan`, `apply`, or `drift`).
+Its tests run on every push (`test.yaml`): `uv run --with pytest --with jinja2 pytest .github/scripts`.

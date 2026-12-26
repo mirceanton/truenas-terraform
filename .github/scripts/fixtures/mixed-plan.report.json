@@ -1,0 +1,72 @@
+[
+  {
+    "Started": "2026-12-26T14:14:31.064302+02:00",
+    "Ended": "2026-12-26T14:14:31.113526+02:00",
+    "Name": "d-forget",
+    "Result": "succeeded",
+    "Cmd": "plan",
+    "Args": [
+      "-detailed-exitcode",
+      "-no-color"
+    ]
+  },
+  {
+    "Started": "2026-12-26T14:14:31.064302+02:00",
+    "Ended": "2026-12-26T14:14:31.113258+02:00",
+    "Name": "f-same",
+    "Result": "succeeded",
+    "Cmd": "plan",
+    "Args": [
+      "-detailed-exitcode",
+      "-no-color"
+    ]
+  },
+  {
+    "Started": "2026-12-26T14:14:31.064302+02:00",
+    "Ended": "2026-12-26T14:14:31.114502+02:00",
+    "Reason": "run error",
+    "Cause": "error occurred:\n\n* Failed to execute \"tofu init -no-color\" in ./b-fail/.terragrunt-cache/KG9mKlxhwVx62RbR7j6XGFApNYg/uhM8kqE0mDftItMI7SFN79cxeCU\n  \n  OpenTofu encountered problems during initialization, including problems\n  with the configuration, described below.\n  \n  The OpenTofu configuration must be valid before initialization so that\n  OpenTofu can determine which modules and providers need to be installed.\n  \n  Error: Invalid precondition expression\n  \n    on main.tf line 5, in resource \"terraform_data\" \"b\":\n     5:       condition     = 1 == 2\n  \n  The condition expression must refer to at least one object from elsewhere in\n  the configuration, or else its result would not be checking anything.\n  \n  \n  exit status 1\n",
+    "Name": "b-fail",
+    "Result": "failed",
+    "Cmd": "plan",
+    "Args": [
+      "-detailed-exitcode",
+      "-no-color"
+    ]
+  },
+  {
+    "Started": "2026-12-26T14:14:31.064327+02:00",
+    "Ended": "2026-12-26T14:14:31.113192+02:00",
+    "Name": "e-output",
+    "Result": "succeeded",
+    "Cmd": "plan",
+    "Args": [
+      "-detailed-exitcode",
+      "-no-color"
+    ]
+  },
+  {
+    "Started": "2026-12-26T14:14:31.064405+02:00",
+    "Ended": "2026-12-26T14:14:31.114495+02:00",
+    "Name": "a-ok",
+    "Result": "succeeded",
+    "Cmd": "plan",
+    "Args": [
+      "-detailed-exitcode",
+      "-no-color"
+    ]
+  },
+  {
+    "Started": "2026-12-26T14:14:31.114505+02:00",
+    "Ended": "2026-12-26T14:14:31.114508+02:00",
+    "Reason": "ancestor error",
+    "Cause": "b-fail",
+    "Name": "c-dep",
+    "Result": "early exit",
+    "Cmd": "plan",
+    "Args": [
+      "-detailed-exitcode",
+      "-no-color"
+    ]
+  }
+]

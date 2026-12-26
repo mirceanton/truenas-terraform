@@ -1,0 +1,52 @@
+08:54:27.858 INFO   The following units will be run, starting with dependencies and then their dependents:
+.
+╰── infrastructure/truenas
+    ├── infrastructure/truenas/apps/garage
+    │   ╰── infrastructure/1password/truenas-terraform
+    ├── infrastructure/truenas/apps/keycloak/Homelab
+    │   ╰── infrastructure/1password/kubernetes-home-ops
+    ├── infrastructure/truenas/apps/lldap
+    ╰── infrastructure/1password/truenas-terraform
+08:54:28.327 STDOUT [infrastructure/truenas] tofu: random_password.zot_admin: Refreshing state... [id=none]
+08:56:42.437 STDOUT [infrastructure/truenas] tofu: Planning failed. OpenTofu encountered an error while generating this plan.
+08:56:42.437 STDERR [infrastructure/truenas] tofu: Error: Unable to Connect to TrueNAS
+08:56:42.437 STDERR [infrastructure/truenas] tofu:   with provider["registry.terraform.io/deevus/truenas"],
+08:56:42.437 STDERR [infrastructure/truenas] tofu:   on provider.tofu line 14, in provider "truenas":
+08:56:42.437 STDERR [infrastructure/truenas] tofu:   14: provider "truenas" {
+08:56:42.437 STDERR [infrastructure/truenas] tofu: Cannot connect to nas.example.com:22: dial tcp 192.0.2.10:22:
+08:56:42.437 STDERR [infrastructure/truenas] tofu: connect: connection timed out
+08:56:42.437 STDERR [infrastructure/truenas] tofu: Suggestion: Verify SSH credentials, network connectivity, and that the
+08:56:42.437 STDERR [infrastructure/truenas] tofu: TrueNAS server is running.
+08:56:42.444 ERROR  Run failed: 6 errors occurred:
+
+* Failed to execute "tofu plan -detailed-exitcode -no-color -input=false" in ./infrastructure/truenas/.terragrunt-cache/PNP2MbA1Xtc97_v-jW_2jWzC0Es/wWoBdHzBuoNvDoChWKjze4cBuG8
+  
+  Error: Unable to Connect to TrueNAS
+  
+    with provider["registry.terraform.io/deevus/truenas"],
+    on provider.tofu line 14, in provider "truenas":
+    14: provider "truenas" {
+  
+  Cannot connect to nas.example.com:22: dial tcp 192.0.2.10:22:
+  connect: connection timed out
+  
+  Suggestion: Verify SSH credentials, network connectivity, and that the
+  TrueNAS server is running.
+  
+  exit status 1
+
+* Unit '/work/infrastructure/truenas/apps/garage' did not run due to a failure in '/work/infrastructure/truenas'
+
+* Unit '/work/infrastructure/truenas/apps/keycloak/Homelab' did not run due to a failure in '/work/infrastructure/truenas'
+
+* Unit '/work/infrastructure/truenas/apps/lldap' did not run due to a failure in '/work/infrastructure/truenas'
+
+* Unit '/work/infrastructure/1password/kubernetes-home-ops' did not run due to an earlier failure
+
+* Unit '/work/infrastructure/1password/truenas-terraform' did not run due to a failure in '/work/infrastructure/truenas'
+
+
+❯❯ Run Summary  6 units  2m
+   ────────────────────────────
+   Failed       1
+   Early Exits  5
