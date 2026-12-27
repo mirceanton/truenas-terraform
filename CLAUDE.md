@@ -35,8 +35,8 @@ Two top-level trees implement a standard Terragrunt module/live split:
   environment-specific values. `terraform/truenas` configures the official
   [`truenas/truenas`](https://search.opentofu.org/provider/truenas/truenas/latest) provider, which talks to the
   TrueNAS WebSocket API (`wss://<host>/api/current`) with an API key (no SSH). It manages the NAS itself: pools
-  (data sources), datasets, periodic snapshot and scrub tasks, SMB/NFS shares and service configs, the
-  the sharing services (iSCSI and SSH are kept off), the Backblaze B2 cloud sync credential and tasks, local users and
+  (data sources), datasets, periodic snapshot and scrub tasks, SMB/NFS shares and service configs,
+  the iSCSI volumes of the admin cluster's Garage, the sharing services (SSH is kept off), the Backblaze B2 cloud sync credential and tasks, local users and
   groups, an ACL template, SMART test cron jobs, the fan speed init script, system/SSH/NTP settings, the UI certificate
   and its ACME authenticator, and outgoing mail. Network interfaces and pools stay manual. Datasets, users, groups and
   the certificate carry `prevent_destroy`. The repository is public: keep personal details out of it.
