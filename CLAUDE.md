@@ -5,25 +5,23 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ## Project overview
 
 Personal TrueNAS server configuration, managed as Infrastructure-as-Code with OpenTofu and orchestrated by
-Terragrunt, deployed GitOps-style via GitHub Actions.
+Terragrunt, deployed GitOps-style via [gruntled](https://github.com/mirceanton/gruntled).
 
 ## Tooling
 
-All CLI tools (opentofu, terragrunt, task, gh, glow, actionlint, yamlfmt, shellcheck, awscli, uv, node) are pinned via
+All CLI tools (opentofu, terragrunt, task, gh, actionlint, yamlfmt, shellcheck, awscli, node) are pinned via
 [mise](https://mise.jdx.dev) — run `mise install` once before working in this repo. CI invokes commands through
 `mise exec --`.
 
 ## Commands
 
-Run via [Task](https://taskfile.dev) (`Taskfile.yaml` includes `.taskfiles/lint.yaml` as `lint` and
-`.taskfiles/terragrunt.yaml` as `tg`):
+Run via [Task](https://taskfile.dev) (`Taskfile.yaml` includes `.taskfiles/lint.yaml` as `lint`):
 
 - `task lint` (aliases `task lint:fix`, `task lint:all`) — formats with yamlfmt, `terragrunt hcl format` and
   `tofu fmt`, then runs actionlint and shellcheck, whose findings need manual fixes.
 - `task lint:check` — same checks in check-only mode (no modifications), reporting every failure; this is what CI runs.
-- `task tg:plan` — `terragrunt run --all -- plan` across every unit, then renders a per-unit summary table via
-  `.github/scripts/generate-comment.py` and prints it with `glow`.
-- `task tg:apply` — same as above but `apply -auto-approve`.
+
+To plan every unit by hand, load the variables from `.env.1pass` and run `terragrunt run --all -- plan`.
 
 There is no application code or test suite here — validation is linting plus `terragrunt plan`.
 
@@ -63,20 +61,15 @@ encryption password/salt, the Cloudflare DNS API token and the SMTP mailbox. Sec
 (`provider_secrets_wo`, `encryption_password`, `encryption_salt`, `attributes_secrets_wo`, `pass`); changing one only
 takes effect when the matching `*_wo_version` is bumped.
 
-### CI/CD (`.github/workflows/`)
+### CI/CD
 
-- **`lint.yaml`** — runs `task lint:check` on every push.
-- **`terragrunt-ci.yaml`** — on PRs touching `root.hcl`, `infrastructure/**` or `terraform/**`: runs
-  `terragrunt run --all -- plan` across all units and posts a per-unit summary as a PR comment.
-- **`terragrunt-cd.yaml`** — on push to `main` touching the same paths: runs `terragrunt run --all -- apply
-  -auto-approve` and posts a per-unit summary as a commit comment.
-- **`terragrunt-drift.yaml`** — scheduled every 8 hours: runs a plan, and opens/updates a pinned GitHub issue if
-  drift is detected, or closes it if not.
+- **`.github/workflows/lint.yaml`** — runs `task lint:check` on every push. It is the only GitHub Actions workflow.
+- **[gruntled](https://github.com/mirceanton/gruntled)** — runs Terragrunt from the utils cluster. It plans pull
+  requests that touch `root.hcl`, `infrastructure/**` or `terraform/**`, applies `main`, and checks for drift.
 
-All three Terragrunt workflows run on the self-hosted `infra-runners` (which must be able to reach the TrueNAS
-WebSocket API), load `.env.1pass` from 1Password Connect (`OP_CONNECT_HOST`/`OP_CONNECT_TOKEN`) into the
-environment before running, and use a GitHub App token (not `GITHUB_TOKEN`) to post comments/issues.
+gruntled is deployed from `apps/gruntled` in the [`admin-ops`](https://github.com/mirceanton/admin-ops) repo, where the
+watched paths and its secrets are set. Those secrets have to match `.env.1pass`, so change both together. It must be able
+to reach the TrueNAS WebSocket API.
 
-Plan/apply output parsing lives in `.github/scripts/generate-comment.py`, which extracts per-unit add/change/destroy
-counts from the raw Terragrunt log and renders them through the Jinja2 template `.github/scripts/comment.j2`. The
-same script backs PR comments, commit comments, and drift issues (`mode` argument: `plan`, `apply`, or `drift`).
+On GitHub it only posts change counts, a risk level and a link. Full plans and errors stay in its private UI at
+<https://gruntled.admin.mirceanton.com/truenas-terraform>.
