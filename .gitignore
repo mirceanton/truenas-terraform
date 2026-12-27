@@ -12,6 +12,8 @@ override.tf.json
 .terraformrc
 terraform.rc
 backend.tf
+# Terragrunt copies this from terraform/truenas, where Renovate updates it
+infrastructure/truenas/.terraform.lock.hcl
 
 # direnv
 .envrc
