@@ -16,6 +16,11 @@ resource "truenas_system_advanced" "this" {
   serialconsole = false
   autotune      = false
   boot_scrub    = 7
+
+  # Forward logs to victoria-logs on the admin cluster. Audit logs stay on the NAS.
+  sysloglevel   = "F_INFO"
+  syslog_audit  = false
+  syslogservers = [{ host = "10.0.20.21:514", transport = "TCP" }]
 }
 
 resource "truenas_ssh_config" "this" {
