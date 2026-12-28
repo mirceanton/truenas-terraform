@@ -40,12 +40,12 @@ locals {
       mapall_group = "Home"
     }
     "/mnt/rusty/Media/Movies" = {
-      comment      = "tank->rusty migration (#1425): mirrors tank export 19; cutover via home-ops #1428"
+      comment      = "Movies"
       mapall_user  = "apps"
       mapall_group = "apps"
     }
     "/mnt/rusty/Media/TV_Shows" = {
-      comment      = "tank->rusty migration (#1425): mirrors tank export 21; cutover via home-ops #1428"
+      comment      = "TV shows"
       mapall_user  = "apps"
       mapall_group = "apps"
     }
