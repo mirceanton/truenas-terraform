@@ -30,7 +30,6 @@ locals {
     "scratch/Torrent_Downloads" = { aclmode = "PASSTHROUGH", acltype = "nfsv4", atime = "OFF", copies = 1 }
     "tank"                      = { aclmode = "DISCARD", acltype = "posix", atime = "OFF", compression = "lz4" }
     "tank/Apps"                 = { aclmode = "PASSTHROUGH", acltype = "nfsv4", atime = "OFF", copies = 1 }
-    "tank/Apps/Garage"          = { aclmode = "PASSTHROUGH", acltype = "nfsv4", atime = "OFF", copies = 1 }
     "tank/Apps/Immich"          = { aclmode = "PASSTHROUGH", acltype = "nfsv4", atime = "OFF", compression = "lz4" }
     "tank/Garage-iscsi"         = {}
     "tank/Media"                = { aclmode = "RESTRICTED", acltype = "nfsv4", copies = 1 }
@@ -73,4 +72,21 @@ resource "truenas_dataset" "this" {
   lifecycle {
     prevent_destroy = true
   }
+}
+
+# The data of the old Garage app, about to be deleted. It is moved out of `truenas_dataset.this` because
+# `prevent_destroy` covers every instance there. `force_destroy` lets the delete include its snapshots, and only
+# works once it has been applied, so the delete itself is a separate change.
+moved {
+  from = truenas_dataset.this["tank/Apps/Garage"]
+  to   = truenas_dataset.old_garage
+}
+
+resource "truenas_dataset" "old_garage" {
+  name          = "tank/Apps/Garage"
+  aclmode       = "PASSTHROUGH"
+  acltype       = "nfsv4"
+  atime         = "OFF"
+  copies        = 1
+  force_destroy = true
 }
