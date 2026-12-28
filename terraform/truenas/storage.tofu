@@ -73,20 +73,3 @@ resource "truenas_dataset" "this" {
     prevent_destroy = true
   }
 }
-
-# The data of the old Garage app, about to be deleted. It is moved out of `truenas_dataset.this` because
-# `prevent_destroy` covers every instance there. `force_destroy` lets the delete include its snapshots, and only
-# works once it has been applied, so the delete itself is a separate change.
-moved {
-  from = truenas_dataset.this["tank/Apps/Garage"]
-  to   = truenas_dataset.old_garage
-}
-
-resource "truenas_dataset" "old_garage" {
-  name          = "tank/Apps/Garage"
-  aclmode       = "PASSTHROUGH"
-  acltype       = "nfsv4"
-  atime         = "OFF"
-  copies        = 1
-  force_destroy = true
-}
