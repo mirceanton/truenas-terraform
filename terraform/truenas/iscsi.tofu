@@ -2,20 +2,25 @@
 # PersistentVolumes, so they outlive its PVCs.
 #
 # Sizes are limits, not reservations: the zvols are sparse.
+#
+# "metadata" and "data" are the first set, in tank/Garage-iscsi. Garage is moving to the "garage-*" ones, in
+# tank/Apps/Garage.
 locals {
   garage_volumes = {
-    metadata = 16 * 1024 * 1024 * 1024
-    data     = 500 * 1024 * 1024 * 1024
+    metadata        = { zvol = "${truenas_dataset.this["tank/Garage-iscsi"].name}/metadata", target = "admin-garage-metadata", gib = 16 }
+    data            = { zvol = "${truenas_dataset.this["tank/Garage-iscsi"].name}/data", target = "admin-garage-data", gib = 500 }
+    garage-metadata = { zvol = "${truenas_dataset.this["tank/Apps/Garage"].name}/metadata", target = "garage-metadata", gib = 16 }
+    garage-data     = { zvol = "${truenas_dataset.this["tank/Apps/Garage"].name}/data", target = "garage-data", gib = 500 }
   }
 }
 
 resource "truenas_zvol" "garage" {
   for_each = local.garage_volumes
 
-  name     = "${truenas_dataset.this["tank/Garage-iscsi"].name}/${each.key}"
-  volsize  = each.value
+  name     = each.value.zvol
+  volsize  = each.value.gib * 1024 * 1024 * 1024
   sparse   = true
-  comments = "Admin cluster Garage ${each.key}"
+  comments = "Admin cluster Garage ${trimprefix(each.key, "garage-")}"
 
   lifecycle {
     prevent_destroy = true
@@ -30,7 +35,7 @@ resource "truenas_iscsi_portal" "storage" {
 resource "truenas_iscsi_target" "garage" {
   for_each = local.garage_volumes
 
-  name = "admin-garage-${each.key}"
+  name = each.value.target
   mode = "ISCSI"
 
   # There is no CHAP, so access is limited to the admin cluster's node.
@@ -44,7 +49,7 @@ resource "truenas_iscsi_target" "garage" {
 resource "truenas_iscsi_extent" "garage" {
   for_each = local.garage_volumes
 
-  name    = "admin-garage-${each.key}"
+  name    = each.value.target
   type    = "DISK"
   disk    = "zvol/${truenas_zvol.garage[each.key].name}"
   enabled = true
