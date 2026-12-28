@@ -1,13 +1,17 @@
 # System settings, declared at their live values.
 resource "truenas_system_general" "this" {
-  timezone          = "Europe/Bucharest"
-  kbdmap            = "us"
-  ui_address        = ["10.0.0.245"]
+  timezone = "Europe/Bucharest"
+  kbdmap   = "us"
+  # The UI and API are moving from eno1 (Management VLAN) to a second address on bond0 (Storage VLAN).
+  ui_address        = ["10.0.0.245", "10.255.255.244"]
   ui_port           = 80
   ui_httpsport      = 443
   ui_httpsredirect  = true
   ui_httpsprotocols = ["TLSv1.2", "TLSv1.3"]
   ui_certificate    = truenas_certificate.ui.id
+
+  # TrueNAS rejects a UI address that it does not have yet.
+  depends_on = [truenas_network_interface.bond0]
 }
 
 resource "truenas_system_advanced" "this" {
