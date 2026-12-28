@@ -30,7 +30,7 @@ locals {
     }
     "/mnt/tank/Apps/Immich" = {
       comment       = "Immich library"
-      hosts         = ["10.255.255.15", "10.0.10.10"]
+      hosts         = ["10.0.10.10"]
       maproot_user  = "apps"
       maproot_group = "apps"
     }
