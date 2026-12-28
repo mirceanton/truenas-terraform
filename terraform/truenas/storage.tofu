@@ -47,7 +47,6 @@ locals {
     "tank/Users/bianca"         = { copies = 1 }
     "tank/Users/hermes"         = { aclmode = "PASSTHROUGH", acltype = "nfsv4", atime = "OFF", copies = 1 }
     "tank/Users/mircea"         = { copies = 1 }
-    "tank/Users/terraform"      = { copies = 1 }
   }
 }
 
