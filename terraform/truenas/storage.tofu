@@ -30,6 +30,7 @@ locals {
     "scratch/Torrent_Downloads" = { aclmode = "PASSTHROUGH", acltype = "nfsv4", atime = "OFF", copies = 1 }
     "tank"                      = { aclmode = "DISCARD", acltype = "posix", atime = "OFF", compression = "lz4" }
     "tank/Apps"                 = { aclmode = "PASSTHROUGH", acltype = "nfsv4", atime = "OFF", copies = 1 }
+    "tank/Apps/Garage"          = {}
     "tank/Apps/Immich"          = { aclmode = "PASSTHROUGH", acltype = "nfsv4", atime = "OFF", compression = "lz4" }
     "tank/Garage-iscsi"         = {}
     "tank/Media"                = { aclmode = "RESTRICTED", acltype = "nfsv4", copies = 1 }
