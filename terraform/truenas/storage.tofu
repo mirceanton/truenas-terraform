@@ -32,7 +32,6 @@ locals {
     "tank/Apps"                 = { aclmode = "PASSTHROUGH", acltype = "nfsv4", atime = "OFF", copies = 1 }
     "tank/Apps/Garage"          = {}
     "tank/Apps/Immich"          = { aclmode = "PASSTHROUGH", acltype = "nfsv4", atime = "OFF", compression = "lz4" }
-    "tank/Garage-iscsi"         = {}
     "tank/Media"                = { aclmode = "RESTRICTED", acltype = "nfsv4", copies = 1 }
     "tank/Media/3D_Models"      = { aclmode = "PASSTHROUGH", acltype = "nfsv4", atime = "OFF", copies = 1 }
     "tank/Media/Books"          = { aclmode = "PASSTHROUGH", acltype = "nfsv4", atime = "OFF", copies = 1 }
