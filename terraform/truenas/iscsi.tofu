@@ -57,36 +57,3 @@ resource "truenas_iscsi_targetextent" "garage" {
   extent = truenas_iscsi_extent.garage[each.key].id
   lunid  = 0
 }
-
-# The previous Garage volumes, about to be deleted. They are moved out of the resources above because
-# `prevent_destroy` covers every instance there. `force_destroy` lets the delete include their snapshots, and only
-# works once it has been applied, so the delete itself is a separate change.
-moved {
-  from = truenas_dataset.this["tank/Garage-iscsi"]
-  to   = truenas_dataset.old_garage_iscsi
-}
-
-moved {
-  from = truenas_zvol.garage["metadata"]
-  to   = truenas_zvol.old_garage["metadata"]
-}
-
-moved {
-  from = truenas_zvol.garage["data"]
-  to   = truenas_zvol.old_garage["data"]
-}
-
-resource "truenas_dataset" "old_garage_iscsi" {
-  name          = "tank/Garage-iscsi"
-  force_destroy = true
-}
-
-resource "truenas_zvol" "old_garage" {
-  for_each = { metadata = 16, data = 500 }
-
-  name          = "${truenas_dataset.old_garage_iscsi.name}/${each.key}"
-  volsize       = each.value * 1024 * 1024 * 1024
-  sparse        = true
-  comments      = "Admin cluster Garage ${each.key}"
-  force_destroy = true
-}
