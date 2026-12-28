@@ -7,7 +7,6 @@ terraform {
 inputs = {
   vault_name = basename(get_terragrunt_dir())
   notes      = "Managed by Terraform in mirceanton/truenas-terraform."
-  #? Empty, so that applying it deletes the old item. Delete this folder once that is done: deleting it earlier would
-  #? leave the item in 1Password.
+  #? The home cluster reads nothing from this vault at the moment.
   secrets = {}
 }
