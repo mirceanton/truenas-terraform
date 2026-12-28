@@ -1,8 +1,8 @@
 # Local users and groups.
 #
-# This repository is public, and so are its CI logs, plan comments and drift issues. Full names, e-mail addresses
-# and SSH keys are therefore not written here: they are read back from the NAS and marked sensitive, which keeps
-# the NAS's values and masks them in plan output. Passwords and sudo rules are not managed.
+# This repository is public, and so is what gruntled posts on it. Full names, e-mail addresses and SSH keys are
+# therefore not written here: they are read back from the NAS and marked sensitive, which keeps the NAS's values
+# and masks them in plan output. Passwords and sudo rules are not managed.
 locals {
   # gid per group
   groups = {
