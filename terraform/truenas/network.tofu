@@ -4,14 +4,14 @@
 # TrueNAS rejects two interfaces in the same subnet, so storage and the UI share bond0 and are told apart by address.
 resource "truenas_network_config" "this" {
   ipv4gateway = "10.255.255.1"
-  nameserver1 = "10.255.255.1"
+  nameserver1 = "10.0.0.1" # the router; moves to its Storage address together with the UI
 }
 
 resource "truenas_network_interface" "bond0" {
   name = "bond0"
   type = "LINK_AGGREGATION"
 
-  # Active-backup: the 10G NIC, with an onboard 1G port as the backup.
+  # Active-backup: the 10G NIC, with an onboard 1G port as the backup. The first port is the primary.
   lag_protocol = "FAILOVER"
   lag_ports    = ["enp2s0", "eno2"]
 
