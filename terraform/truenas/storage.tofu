@@ -27,7 +27,6 @@ locals {
     "rusty/Media/Movies"        = { aclmode = "RESTRICTED", acltype = "nfsv4", recordsize = "1M" }
     "rusty/Media/TV_Shows"      = { aclmode = "RESTRICTED", acltype = "nfsv4", recordsize = "1M" }
     "scratch"                   = { aclmode = "DISCARD", acltype = "posix", atime = "OFF", compression = "lz4" }
-    "scratch/Nexus_Data"        = { aclmode = "PASSTHROUGH", acltype = "nfsv4", atime = "OFF", copies = 1 }
     "scratch/Torrent_Downloads" = { aclmode = "PASSTHROUGH", acltype = "nfsv4", atime = "OFF", copies = 1 }
     "tank"                      = { aclmode = "DISCARD", acltype = "posix", atime = "OFF", compression = "lz4" }
     "tank/Apps"                 = { aclmode = "PASSTHROUGH", acltype = "nfsv4", atime = "OFF", copies = 1 }
@@ -51,7 +50,6 @@ locals {
     "tank/Users/mircea"         = { copies = 1 }
     "tank/Users/terraform"      = { copies = 1 }
     "torrent"                   = { aclmode = "DISCARD", acltype = "posix", atime = "OFF", compression = "lz4" }
-    "torrent/Nexus_Data"        = {}
     "torrent/Torrent_Downloads" = {}
   }
 }
@@ -77,4 +75,18 @@ resource "truenas_dataset" "this" {
   lifecycle {
     prevent_destroy = true
   }
+}
+
+# Deletes the two Nexus datasets. `prevent_destroy` covers every instance of `truenas_dataset.this`, so they
+# are moved to an address that is not in the configuration, which plans a destroy for these two only. The
+# destroy is non-recursive: it fails if a dataset still has children or snapshots. These blocks can go once
+# the change has been applied.
+moved {
+  from = truenas_dataset.this["scratch/Nexus_Data"]
+  to   = truenas_dataset.retired["scratch/Nexus_Data"]
+}
+
+moved {
+  from = truenas_dataset.this["torrent/Nexus_Data"]
+  to   = truenas_dataset.retired["torrent/Nexus_Data"]
 }
