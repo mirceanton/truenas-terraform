@@ -1,6 +1,6 @@
-# API key of the read-only `truenas_mcp` user, used by the TrueNAS MCP server on the home cluster. TrueNAS only
-# returns the plaintext key when it is created, so it lives in this unit's state and is handed to the
-# `kubernetes-home-ops-truenas` 1Password vault by `infrastructure/1password/kubernetes-home-ops-truenas`.
+# API key of the read-only `truenas_mcp` user, used by the TrueNAS MCP server. TrueNAS only returns the plaintext key
+# when it is created, so it lives in this unit's state and is handed to the clusters' 1Password vaults by
+# `infrastructure/1password/kubernetes-*-truenas`.
 # To rotate it, run `tofu apply -replace='truenas_api_key.mcp'`.
 resource "truenas_api_key" "mcp" {
   name     = "truenas-mcp-home-ops"
