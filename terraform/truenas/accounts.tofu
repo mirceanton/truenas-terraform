@@ -19,7 +19,6 @@ locals {
   users = {
     "mirk"        = { uid = 3000, group = "Home", groups = ["Homelab", "BehindGates"] }
     "bomkii"      = { uid = 3001, group = "Home", groups = [] }
-    "svc-proxmox" = { uid = 3002, group = "Homelab", groups = [] }
     "vlad"        = { uid = 3004, group = "vlad", groups = ["BehindGates"] }
     "truenas_mcp" = { uid = 3005, group = "truenas_mcp", builtin = ["truenas_readonly_administrators"] }
   }
