@@ -59,8 +59,10 @@ All credentials are external and flow in from the `truenas-terraform` 1Password 
 `TF_VAR_*` env vars: the TrueNAS API key, the B2 state-bucket keys (`AWS_*`), and the B2 backup key and cloud sync
 encryption password/salt, the Cloudflare DNS API token and the SMTP mailbox. Secrets sent to TrueNAS use the provider's write-only arguments
 (`provider_secrets_wo`, `encryption_password`, `encryption_salt`, `attributes_secrets_wo`, `pass`); changing one only
-takes effect when the matching `*_wo_version` changes. Versions derived from a hash of the secret, like the SMTP
-password's, do that by themselves. Bump the ones that are plain numbers by hand.
+takes effect when the matching `*_wo_version` changes. Always derive that version from a hash of the secret, like the SMTP
+password's: with a fixed number, a rotated secret never reaches the NAS and the plan doesn't show it. The exception is the
+backup encryption password and salt, whose `encryption_wo_version` stays unset (see `cloudsync_tasks.tofu`). Plans also hide
+the value itself, so check by eye that each write-only argument gets the right variable.
 
 The `truenas_mcp` API key is the only credential created here. It is replaced by the first apply after its 30-day timer
 (`time_rotating.mcp_api_key`) is due. Never rotate the provider's own API key here: a failed run would lock the repo out.
