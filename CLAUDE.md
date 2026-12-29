@@ -15,17 +15,15 @@ All CLI tools (opentofu, terragrunt, task, gh, actionlint, yamlfmt, shellcheck, 
 
 ## Commands
 
-Run via [Task](https://taskfile.dev) (`Taskfile.yaml` includes `.taskfiles/lint.yaml` as `lint` and `.taskfiles/test.yaml` as `test`):
+Run via [Task](https://taskfile.dev) (`Taskfile.yaml` includes `.taskfiles/lint.yaml` as `lint`):
 
 - `task lint` (aliases `task lint:fix`, `task lint:all`) — formats with yamlfmt, `terragrunt hcl format` and
   `tofu fmt`, then runs actionlint and shellcheck, whose findings need manual fixes.
 - `task lint:check` — same checks in check-only mode (no modifications), reporting every failure; this is what CI runs.
-- `task test` — runs `tofu test` in every module under `terraform/` that has a `tests/` folder with `*.tofutest.hcl` or
-  `*.tftest.hcl` files. Mock the providers, so that tests need no credentials and never reach the NAS.
 
 To plan every unit by hand, load the variables from `.env.1pass` and run `terragrunt run --all -- plan`.
 
-There is no application code here, and no module has tests yet — validation is linting plus `terragrunt plan`.
+There is no application code or test suite here — validation is linting plus `terragrunt plan`.
 
 ## Architecture
 
@@ -69,8 +67,7 @@ The `truenas_mcp` API key is the only credential created here. It is replaced by
 
 ### CI/CD
 
-- **`.github/workflows/lint.yaml`** — runs `task lint:check` on every push.
-- **`.github/workflows/test.yaml`** — runs `task test` on pull requests and pushes to `main` that touch `terraform/**`.
+- **`.github/workflows/lint.yaml`** — runs `task lint:check` on every push. It is the only GitHub Actions workflow.
 - **[gruntled](https://github.com/mirceanton/gruntled)** — runs Terragrunt from the utils cluster. It plans pull
   requests that touch `root.hcl`, `infrastructure/**` or `terraform/**`, applies `main`, and checks for drift.
 
