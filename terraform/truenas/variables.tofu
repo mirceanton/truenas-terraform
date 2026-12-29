@@ -55,4 +55,9 @@ variable "smtp_password" {
   description = "Password of the Migadu mailbox"
   type        = string
   sensitive   = true
+
+  validation {
+    condition     = var.smtp_password != ""
+    error_message = "The SMTP password is empty. Applying it would overwrite the one on the NAS."
+  }
 }
