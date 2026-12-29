@@ -22,12 +22,11 @@ This repository configures one NAS through the official [`truenas/truenas`](http
 | **Offsite backups** | Encrypted cloud sync tasks to Backblaze B2                                                                 | `cloudsync`, `cloudsync_tasks`                                  |
 | **Access**          | Local users and groups, an ACL template, the API key of the TrueNAS MCP server                             | `accounts`, `acl_templates`, `api_keys`                         |
 | **System**          | General, SSH and NTP settings, log forwarding, UI certificate, mail and alerts, SMART tests, fan speeds    | `system`, `certificates`, `mail`, `cronjobs`, `init_scripts`    |
-| **Network**         | Gateway, DNS and the `bond0` storage interface                                                             | `network`                                                       |
 
 Some things are still set by hand in the TrueNAS UI:
 
 - the pools themselves, which are only read here
-- every network interface except `bond0`
+- the network: interfaces, gateway, DNS and the UI addresses, as described in [Set up the network](docs/network-setup.md)
 - user passwords, and the permissions on the files in each dataset
 - the `exporters` app, the only one left on the NAS; the others moved to Kubernetes
 

@@ -221,4 +221,4 @@ Don't add new `moved` or `removed` blocks: there is nothing left to delete. **Ex
 | d784681, d8eef2e | A delete that failed on leftover snapshots, and the cleanup after deleting by hand |
 | b4bbd5d          | A dataset that was deleted by hand                                                 |
 
-The rest comes from the source of version 1.12.0 of the TrueNAS provider and of TrueNAS 25.10, and from local tests of the `moved` and `removed` blocks. The certificate and the `bond0` interface are protected as well, but have never been retired, so they are not covered here.
+The rest comes from the source of version 1.12.0 of the TrueNAS provider and of TrueNAS 25.10, and from local tests of the `moved` and `removed` blocks. The certificate is protected as well, but has never been retired, so it is not covered here.
