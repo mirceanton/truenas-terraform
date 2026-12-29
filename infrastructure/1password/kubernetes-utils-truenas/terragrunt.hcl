@@ -3,8 +3,12 @@ include "root" { path = find_in_parent_folders("root.hcl") }
 dependency "truenas" {
   config_path = find_in_parent_folders("truenas")
 
-  # Lets `plan` run before the API key exists in the truenas unit's state.
-  mock_outputs                            = { mcp_api_key = "mock-api-key" }
+  # Lets `plan` run before these exist in the truenas unit's state.
+  mock_outputs = {
+    mcp_api_key = "mock-api-key"
+    garage_chap = { username = "mock-user", password = "mock-password" }
+  }
+  mock_outputs_merge_strategy_with_state  = "shallow"
   mock_outputs_allowed_terraform_commands = ["init", "validate", "plan"]
 }
 
@@ -21,6 +25,12 @@ inputs = {
       category = "login"
       username = "truenas_mcp"
       password = dependency.truenas.outputs.mcp_api_key
+    }
+    #? Read by the utils cluster's ExternalSecret for the Garage volumes.
+    "Garage iSCSI" = {
+      category = "login"
+      username = dependency.truenas.outputs.garage_chap.username
+      password = dependency.truenas.outputs.garage_chap.password
     }
   }
 }
