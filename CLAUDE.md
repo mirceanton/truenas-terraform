@@ -25,6 +25,9 @@ To plan every unit by hand, load the variables from `.env.1pass` and run `terrag
 
 There is no application code or test suite here — validation is linting plus `terragrunt plan`.
 
+Changes that take several PRs are described step by step in [`docs/`](docs/README.md). Read the matching procedure
+before you delete anything that has `prevent_destroy`.
+
 ## Architecture
 
 Two top-level trees implement a standard Terragrunt module/live split:
