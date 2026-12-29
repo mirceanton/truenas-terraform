@@ -7,6 +7,10 @@ terraform {
       source  = "truenas/truenas"
       version = "1.12.0"
     }
+    time = {
+      source  = "hashicorp/time"
+      version = "0.14.2"
+    }
   }
 }
 
