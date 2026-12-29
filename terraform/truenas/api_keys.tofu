@@ -1,6 +1,6 @@
 # API key of the read-only `truenas_mcp` user, used by the TrueNAS MCP server. TrueNAS only returns the plaintext key
-# when it is created, so it lives in this unit's state and is handed to the clusters' 1Password vaults by
-# `infrastructure/1password/kubernetes-*-truenas`.
+# when it is created, so it lives in this unit's state and is handed to the utils cluster's 1Password vault by
+# `infrastructure/1password/kubernetes-utils-truenas`.
 #
 # Once the timer is due, the next apply replaces the key, and the 1Password unit hands over the new one. TrueNAS does
 # not allow two keys with the same name, so the old key is deleted first: its users fail until they have the new one.
@@ -17,8 +17,11 @@ resource "truenas_api_key" "mcp" {
   }
 }
 
-output "mcp_api_key" {
-  description = "API key of the truenas_mcp user"
-  value       = truenas_api_key.mcp.key
-  sensitive   = true
+output "mcp_login" {
+  description = "Login of the TrueNAS MCP server, with its API key as the password"
+  value = {
+    username = truenas_api_key.mcp.username
+    password = truenas_api_key.mcp.key
+  }
+  sensitive = true
 }

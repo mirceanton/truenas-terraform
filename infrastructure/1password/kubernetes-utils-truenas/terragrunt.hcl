@@ -5,7 +5,7 @@ dependency "truenas" {
 
   # Lets `plan` run before these exist in the truenas unit's state.
   mock_outputs = {
-    mcp_api_key = "mock-api-key"
+    mcp_login   = { username = "mock-user", password = "mock-password" }
     garage_chap = { username = "mock-user", password = "mock-password" }
   }
   mock_outputs_merge_strategy_with_state  = "shallow"
@@ -23,8 +23,8 @@ inputs = {
   secrets = {
     "TrueNAS MCP" = {
       category = "login"
-      username = "truenas_mcp"
-      password = dependency.truenas.outputs.mcp_api_key
+      username = dependency.truenas.outputs.mcp_login.username
+      password = dependency.truenas.outputs.mcp_login.password
     }
     #? Read by the utils cluster's ExternalSecret for the Garage volumes.
     "Garage iSCSI" = {
