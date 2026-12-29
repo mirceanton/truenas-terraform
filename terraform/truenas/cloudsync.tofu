@@ -5,8 +5,8 @@
 # `type` discriminator. The application key is kept out of it and out of state:
 # it goes through the write-only `provider_secrets_wo` overlay, which is merged
 # into the document when it is sent. The overlay is sent on create and whenever
-# `provider_secrets_wo_version` changes, so bump the version after rotating the
-# key.
+# `provider_secrets_wo_version` changes. cloud-terraform rotates the key, so the
+# version is derived from it: the first 32 bits of its hash.
 resource "truenas_cloudsync_credentials" "b2" {
   name = "Backblaze B2"
 
@@ -16,5 +16,5 @@ resource "truenas_cloudsync_credentials" "b2" {
   })
 
   provider_secrets_wo         = jsonencode({ key = var.b2_backup_key })
-  provider_secrets_wo_version = 1
+  provider_secrets_wo_version = parseint(substr(sha256(var.b2_backup_key), 0, 8), 16)
 }
