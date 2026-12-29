@@ -64,7 +64,9 @@ password's: with a fixed number, a rotated secret never reaches the NAS and the 
 backup encryption password and salt, whose `encryption_wo_version` stays unset (see `cloudsync_tasks.tofu`). Plans also hide
 the value itself, so check by eye that each write-only argument gets the right variable.
 
-The `truenas_mcp` API key is the only credential created here. It is replaced by the first apply after its 30-day timer
+Two credentials are created here: the `truenas_mcp` API key and the CHAP login of the Garage iSCSI volumes
+(`random_password.garage_chap`). The CHAP secret is never rotated on its own, because the cluster only reads it when it
+mounts the volumes. The API key is replaced by the first apply after its 30-day timer
 (`time_rotating.mcp_api_key`) is due. Never rotate the provider's own API key here: a failed run would lock the repo out.
 
 ### CI/CD
