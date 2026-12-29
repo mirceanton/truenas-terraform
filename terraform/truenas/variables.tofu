@@ -9,12 +9,6 @@ variable "truenas_api_key" {
   sensitive   = true
 }
 
-variable "truenas_insecure_tls" {
-  description = "Skip TLS certificate verification against the TrueNAS endpoint"
-  type        = bool
-  default     = false
-}
-
 variable "b2_backup_account" {
   description = "Backblaze B2 account/key ID used for cloud sync backups"
   type        = string

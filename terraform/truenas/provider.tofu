@@ -24,6 +24,5 @@ provider "truenas" {
   endpoint = var.truenas_endpoint
   api_key  = var.truenas_api_key
 
-  # The NAS serves a publicly trusted (Let's Encrypt) certificate, so it is verified.
-  insecure = var.truenas_insecure_tls
+  # The NAS serves a publicly trusted (Let's Encrypt) certificate, so it is verified (the default).
 }
