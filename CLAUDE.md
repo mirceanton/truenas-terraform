@@ -61,6 +61,9 @@ encryption password/salt, the Cloudflare DNS API token and the SMTP mailbox. Sec
 (`provider_secrets_wo`, `encryption_password`, `encryption_salt`, `attributes_secrets_wo`, `pass`); changing one only
 takes effect when the matching `*_wo_version` is bumped.
 
+The `truenas_mcp` API key is the only credential created here. It is replaced by the first apply after its 30-day timer
+(`time_rotating.mcp_api_key`) is due. Never rotate the provider's own API key here: a failed run would lock the repo out.
+
 ### CI/CD
 
 - **`.github/workflows/lint.yaml`** — runs `task lint:check` on every push. It is the only GitHub Actions workflow.
