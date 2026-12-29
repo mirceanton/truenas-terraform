@@ -3,7 +3,6 @@
 # TrueNAS - OpenTofu
 
 ![OpenTofu](https://img.shields.io/badge/opentofu-%E2%89%A5%201.11-FFDA18?logo=opentofu&logoColor=white)
-![Terragrunt](https://img.shields.io/badge/terragrunt-orchestrated-565AE1)
 ![TrueNAS](https://img.shields.io/badge/truenas-%E2%89%A5%2025.04-0095D5?logo=truenas&logoColor=white)
 ![Renovate](https://img.shields.io/badge/renovate-enabled-1A1F6C?logo=renovatebot&logoColor=white)
 ![License](https://img.shields.io/github/license/mirceanton/truenas-terraform)
@@ -77,11 +76,9 @@ flowchart LR
     Apply --> OP[("1Password")]
 ```
 
-gruntled runs on my admin cluster. It plans pull requests that touch `root.hcl`, `infrastructure/` or `terraform/`, and applies `main` after a merge. It also applies `main` and checks for drift on a schedule.
+[gruntled](https://github.com/mirceanton/gruntled), my own GitOps runner for Terragrunt, handles all of this for me. It plans every pull request that changes the infrastructure and applies `main` after a merge. It also applies `main` on a schedule, which is how rotated credentials reach the NAS, and checks for drift.
 
-On GitHub it only shows change counts, a risk level and a link. Full plans and errors stay in its [private UI](https://gruntled.admin.mirceanton.com/truenas-terraform). GitHub Actions only runs the linters.
-
-gruntled is deployed from [`admin-ops`](https://github.com/mirceanton/admin-ops/tree/main/apps/gruntled). **Its secrets there have to match [`.env.1pass`](.env.1pass), so change both together.**
+On GitHub it only shows a summary of the changes and a risk level, so full plans never end up in public logs. GitHub Actions only runs the linters.
 
 ## 🛠 Working in This Repository
 
@@ -104,12 +101,6 @@ op run --env-file=.env.1pass -- terragrunt run --working-dir infrastructure/true
 ```
 
 To plan every unit, use `terragrunt run --all -- plan` instead. The 1Password units also need `OP_CONNECT_HOST` and `OP_CONNECT_TOKEN`, which are not in `.env.1pass`.
-
-### Before you change something
-
-- **This repository is public.** Full names, e-mail addresses and SSH keys are read back from the NAS instead of being written here.
-- **Some resources can't be destroyed.** Datasets, iSCSI volumes, users, groups, the certificate and `bond0` have `prevent_destroy`, so a plan that would delete or replace one fails.
-- **Plans don't show secrets.** Most secrets are write-only and are sent to the NAS only when their version changes. The version is a hash of the secret, so rotated ones are sent automatically. The backup encryption password and salt are the exception: they never change by themselves, because existing backups depend on them.
 
 ## 📜 License
 
