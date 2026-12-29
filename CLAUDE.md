@@ -15,17 +15,15 @@ All CLI tools (opentofu, terragrunt, task, gh, actionlint, yamlfmt, shellcheck, 
 
 ## Commands
 
-Run via [Task](https://taskfile.dev) (`Taskfile.yaml` includes `.taskfiles/lint.yaml` as `lint` and `.taskfiles/test.yaml` as `test`):
+Run via [Task](https://taskfile.dev) (`Taskfile.yaml` includes `.taskfiles/lint.yaml` as `lint`):
 
 - `task lint` (aliases `task lint:fix`, `task lint:all`) — formats with yamlfmt, `terragrunt hcl format` and
   `tofu fmt`, then runs actionlint and shellcheck, whose findings need manual fixes.
 - `task lint:check` — same checks in check-only mode (no modifications), reporting every failure; this is what CI runs.
-- `task test` — runs `tofu test` in every module under `terraform/` that has a `tests/` folder with `*.tofutest.hcl` or
-  `*.tftest.hcl` files. Mock the providers, so that tests need no credentials and never reach the NAS.
 
 To plan every unit by hand, load the variables from `.env.1pass` and run `terragrunt run --all -- plan`.
 
-There is no application code here, and no module has tests yet — validation is linting plus `terragrunt plan`.
+There is no application code or test suite here — validation is linting plus `terragrunt plan`.
 
 ## Architecture
 
@@ -61,16 +59,17 @@ All credentials are external and flow in from the `truenas-terraform` 1Password 
 `TF_VAR_*` env vars: the TrueNAS API key, the B2 state-bucket keys (`AWS_*`), and the B2 backup key and cloud sync
 encryption password/salt, the Cloudflare DNS API token and the SMTP mailbox. Secrets sent to TrueNAS use the provider's write-only arguments
 (`provider_secrets_wo`, `encryption_password`, `encryption_salt`, `attributes_secrets_wo`, `pass`); changing one only
-takes effect when the matching `*_wo_version` changes. Versions derived from a hash of the secret, like the SMTP
-password's, do that by themselves. Bump the ones that are plain numbers by hand.
+takes effect when the matching `*_wo_version` changes. Always derive that version from a hash of the secret, like the SMTP
+password's: with a fixed number, a rotated secret never reaches the NAS and the plan doesn't show it. The exception is the
+backup encryption password and salt, whose `encryption_wo_version` stays unset (see `cloudsync_tasks.tofu`). Plans also hide
+the value itself, so check by eye that each write-only argument gets the right variable.
 
 The `truenas_mcp` API key is the only credential created here. It is replaced by the first apply after its 30-day timer
 (`time_rotating.mcp_api_key`) is due. Never rotate the provider's own API key here: a failed run would lock the repo out.
 
 ### CI/CD
 
-- **`.github/workflows/lint.yaml`** — runs `task lint:check` on every push.
-- **`.github/workflows/test.yaml`** — runs `task test` on pull requests and pushes to `main` that touch `terraform/**`.
+- **`.github/workflows/lint.yaml`** — runs `task lint:check` on every push. It is the only GitHub Actions workflow.
 - **[gruntled](https://github.com/mirceanton/gruntled)** — runs Terragrunt from the utils cluster. It plans pull
   requests that touch `root.hcl`, `infrastructure/**` or `terraform/**`, applies `main`, and checks for drift.
 
