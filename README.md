@@ -47,7 +47,9 @@ Every pool is scrubbed on a Sunday, at least 35 days after its last scrub. Beyon
 | `tank/Projects`      | Kept 2 weeks    | Only the folders listed in `cloudsync_tasks.tofu`  |
 | `tank/Apps`          | Kept 2 weeks    | Yes, except the iSCSI volumes                      |
 | `rusty/Backups`      | Kept 7 days     | No                                                 |
-| Media and downloads  | No              | No                                                 |
+| Documents and photos | Kept 2 weeks    | Yes                                                |
+| Other media          | No              | No                                                 |
+| Downloads            | No              | No                                                 |
 
 ## 📁 Repository Structure
 
