@@ -25,6 +25,11 @@ variable "b2_backup_key" {
   description = "Backblaze B2 application key used for cloud sync backups"
   type        = string
   sensitive   = true
+
+  validation {
+    condition     = var.b2_backup_key != ""
+    error_message = "The B2 key is empty. Applying it would overwrite the one on the NAS."
+  }
 }
 
 variable "b2_backup_encryption_password" {
@@ -43,6 +48,11 @@ variable "cloudflare_api_token" {
   description = "Cloudflare API token for ACME DNS-01 challenges"
   type        = string
   sensitive   = true
+
+  validation {
+    condition     = var.cloudflare_api_token != ""
+    error_message = "The Cloudflare token is empty. Applying it would overwrite the one on the NAS."
+  }
 }
 
 variable "smtp_username" {

@@ -4,9 +4,10 @@ resource "truenas_acme_dns_authenticator" "cloudflare" {
   name       = "CloudFlare"
   attributes = jsonencode({ authenticator = "cloudflare" })
 
-  # The token is passed write-only. Bump the version after rotating it.
+  # The token is write-only, so it is only sent when the version changes. The version is derived from the token, so that
+  # a new one is sent by itself: the first 32 bits of its hash.
   attributes_secrets_wo         = jsonencode({ api_token = var.cloudflare_api_token })
-  attributes_secrets_wo_version = 1
+  attributes_secrets_wo_version = parseint(substr(sha256(var.cloudflare_api_token), 0, 8), 16)
 
   # TrueNAS returns the token inside `attributes`, which would otherwise show as a change on every plan.
   lifecycle {
