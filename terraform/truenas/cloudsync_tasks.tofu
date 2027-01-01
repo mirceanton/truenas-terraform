@@ -17,11 +17,14 @@ locals {
     "B2 - Projects - mirceanton"  = { path = "/mnt/tank/Projects/mirceanton", folder = "/Projects/mirceanton" }
     "B2 - Projects - bomkii"      = { path = "/mnt/tank/Projects/bomkii", folder = "/Projects/bomkii" }
     "B2 - Projects - BehindGates" = { path = "/mnt/tank/Projects/BehindGates", folder = "/Projects/BehindGates" }
+    "B2 - Projects - Drums"       = { path = "/mnt/tank/Projects/Drums", folder = "/Projects/Drums" }
+    "B2 - Media - Documents"      = { path = "/mnt/tank/Media/Documents", folder = "/Media/Documents" }
+    "B2 - Media - Photos"         = { path = "/mnt/tank/Media/Photos", folder = "/Media/Photos" }
     "B2 - Apps" = {
       path     = "/mnt/tank/Apps"
       folder   = "/Apps"
       snapshot = false
-      exclude  = ["Torrent_Downloads"]
+      exclude  = [] # leaving it out would keep the old value on the NAS
     }
   }
 }

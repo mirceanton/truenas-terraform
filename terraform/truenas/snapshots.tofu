@@ -4,10 +4,12 @@
 locals {
   # Keyed by dataset; each dataset has exactly one task.
   periodic_snapshots = {
-    "tank/Users"    = { lifetime_value = 2, lifetime_unit = "WEEK" }
-    "tank/Projects" = { lifetime_value = 2, lifetime_unit = "WEEK" }
-    "tank/Apps"     = { lifetime_value = 2, lifetime_unit = "WEEK" }
-    "rusty/Backups" = { lifetime_value = 7, lifetime_unit = "DAY" }
+    "tank/Users"           = { lifetime_value = 2, lifetime_unit = "WEEK" }
+    "tank/Projects"        = { lifetime_value = 2, lifetime_unit = "WEEK" }
+    "tank/Media/Documents" = { lifetime_value = 2, lifetime_unit = "WEEK" }
+    "tank/Media/Photos"    = { lifetime_value = 2, lifetime_unit = "WEEK" }
+    "tank/Apps"            = { lifetime_value = 2, lifetime_unit = "WEEK" }
+    "rusty/Backups"        = { lifetime_value = 7, lifetime_unit = "DAY" }
   }
 }
 
